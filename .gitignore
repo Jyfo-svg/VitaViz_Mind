@@ -1,0 +1,25 @@
+node_modules/
+dist/
+data/
+*.tsbuildinfo
+
+# Privacy guard for the archived project
+/public/data/
+/reports/
+*.fit
+*.gpx
+*.tcx
+*.jks
+*.keystore
+*.pem
+*.key
+*.apk
+*.bundle
+*.dpapi
+*.csv
+*.zip
+*.db*
+*.sqlite*
+.env
+.env.*
+!.env.ai.example
