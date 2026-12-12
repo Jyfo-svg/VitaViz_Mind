@@ -263,6 +263,7 @@ export default function App() {
   const all = rows.map(flatten),
     filtered = rows.filter((r) => r.date >= start && r.date <= end),
     points = filtered.map(flatten),
+    availability = all.filter(p => p.date.slice(0,7) === last.slice(0,7)),
     timeline = calendarPoints(points, start < first ? first : start, end > last ? last : end),
     chart = aggregate(timeline, grain);
   function jump(id: string) {
@@ -475,12 +476,12 @@ export default function App() {
           {modules.includes("overview") && <Overview points={timeline} />}
           <div className="bento">
           {modules.includes("explore") && (
-            <MultiMetricExplorer points={chart} />
+            <MultiMetricExplorer points={chart} availability={availability} />
           )}
           {modules.includes("compare") && (
             <PeriodComparisonPanel points={all} />
           )}
-          {modules.includes("history") && <HistoryTrends chart={chart} days={timeline} />}
+          {modules.includes("history") && <HistoryTrends chart={chart} days={timeline} availability={availability} />}
           {sections
             .slice(4)
             .filter(([id]) => modules.includes(id))
@@ -512,3 +513,4 @@ export default function App() {
     </div>
   );
 }
+
