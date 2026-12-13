@@ -55,3 +55,24 @@ npm start
 ## 验证
 
 `npm run verify` 在内存数据库中校验幂等覆盖、演示数据清理、事务和分析算法。归档已移除旧设备样例。
+
+## 历史回填与骑行专项
+
+使用 Node 22.13 或以上版本。在仓库根目录执行。仅使用虚构数据制作本地基线。以下命令使用 PowerShell，替换两个 ZIP 路径即可。
+
+```powershell
+npm ci
+New-Item -ItemType Directory -Force data | Out-Null
+# 仅使用本地虚构基线 data/baseline.json。
+$huawei = "D:\path\HUAWEI_HEALTH.zip"
+$strava = "D:\path\strava.zip"
+npm run import:archives -- "$huawei" "$strava" --web data/baseline.json
+npm run import:archives -- "$huawei" "$strava" --web data/baseline.json --apply
+npm run export:snapshot
+npm run verify:cycling -- data/baseline.json
+```
+
+- 默认只读预检，输出 JSON 核对结果。省略 `--web` 时用本地快照。使用 `--existing 旧库路径` 可额外只读排除另一份数据库中的健康日期。要直接在某个数据库中导入，请设置环境变量 `HEALTH_DB`，默认目标为 `data/health.db`。保留原有 `import:history` 完整表头及同日补字段逻辑。
+- 只接受包含「健康按日汇总.csv」与本版本原始 JSON 的华为 ZIP。采取整日排除。Strava 只读 `strava/activities.csv`，活动 ID 独立去重。加 `--apply` 时在同一事务内重查覆盖、恢复缺失的基线日并写入两种来源。重复的 Strava ID 不覆盖库内现有记录。
+- `npm run dev` 使用本地 API。骑行日期独立，默认全量，最近 30 天和 90 天从最后骑行日倒推。选择指标卡切换趋势，点选柱所在日期查看全部骑行。周以周一开始，仅汇总所选区间内记录。
+- 本地导出和核对报告不进入版本库。
