@@ -161,6 +161,7 @@ export default function DomainCharts({
         )}
       {kind === "sport" && <WorkoutHistory days={days} daily={workouts} />}
       {kind === "diet" && <MacroTrend days={days} />}
+      {kind === "diet" && <small>摄入与消耗优先采用日表，缺项读取历史汇总，盈亏统一为摄入减消耗。缺失值保留为空。</small>}
     </section>
   );
 }
