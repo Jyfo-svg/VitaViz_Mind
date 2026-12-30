@@ -1,0 +1,103 @@
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  canShiftPeriod,
+  formatPeriodRangeLabel,
+  PERIOD_OPTIONS,
+  navigatePeriod,
+  clampDateStr,
+  type PeriodFilter,
+  type PeriodKind,
+} from "../utils/beijingDate";
+import LiquidSlider from "./LiquidSlider";
+
+interface UnifiedDateBarProps {
+  filter: PeriodFilter;
+  minDate: string;
+  maxDate: string;
+  onChange: (next: PeriodFilter) => void;
+  ariaPrefix?: string;
+  /** Restrict available granularity tabs (e.g. Trends uses ["week","month","year","all"]). */
+  periods?: readonly PeriodKind[];
+}
+
+export default function UnifiedDateBar({
+  filter,
+  minDate,
+  maxDate,
+  onChange,
+  ariaPrefix = "时间范围",
+  periods,
+}: UnifiedDateBarProps) {
+  const options = periods
+    ? PERIOD_OPTIONS.filter((opt) => periods.includes(opt.value))
+    : PERIOD_OPTIONS;
+  const effectivePeriod = options.some((o) => o.value === filter.period)
+    ? filter.period
+    : (options[0]?.value ?? filter.period);
+  const effectiveFilter: PeriodFilter =
+    effectivePeriod === filter.period ? filter : { ...filter, period: effectivePeriod };
+
+  const canPrev = canShiftPeriod(effectiveFilter, -1, minDate, maxDate);
+  const canNext = canShiftPeriod(effectiveFilter, 1, minDate, maxDate);
+  const rangeLabel = formatPeriodRangeLabel(effectiveFilter, minDate, maxDate);
+
+  function setPeriod(period: PeriodKind) {
+    if (period !== effectivePeriod) onChange({ period, anchor: effectiveFilter.anchor });
+  }
+
+  function shift(dir: -1 | 1) {
+    onChange(navigatePeriod(effectiveFilter, dir, minDate, maxDate));
+  }
+
+  return (
+    <div className="vv-date-controls">
+      <LiquidSlider
+        ariaLabel={`${ariaPrefix}粒度`}
+        options={options}
+        value={effectiveFilter.period}
+        onChange={setPeriod}
+      />
+      <div className="vv-datebar">
+        <button
+          type="button"
+          className="vv-date-nav-btn"
+          aria-label="上一周期"
+          disabled={!canPrev}
+          onClick={() => shift(-1)}
+        >
+          <ChevronLeft />
+        </button>
+        <div className={`vv-date-center ${effectiveFilter.period === "all" ? "is-all" : ""}`}>
+          <span className="vv-date-text">{rangeLabel}</span>
+          {effectiveFilter.period !== "all" && (
+            <>
+              <CalendarDays className="vv-date-cal-ico" aria-hidden="true" />
+              <input
+                type="date"
+                className="vv-date-input"
+                aria-label="选择日期"
+                value={effectiveFilter.anchor}
+                min={minDate}
+                max={maxDate}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    onChange({ period: effectivePeriod, anchor: clampDateStr(e.target.value, minDate, maxDate) });
+                  }
+                }}
+              />
+            </>
+          )}
+        </div>
+        <button
+          type="button"
+          className="vv-date-nav-btn"
+          aria-label="下一周期"
+          disabled={!canNext}
+          onClick={() => shift(1)}
+        >
+          <ChevronRight />
+        </button>
+      </div>
+    </div>
+  );
+}
