@@ -28,6 +28,10 @@ dist/
 /backups/
 /debug/
 
+# Retired public dashboard snapshots: do not commit personal data.
+/public/data/health-snapshot.json
+/public/data/cycling-snapshot.json
+
 # Privacy guard for the archived project
 /public/data/
 *.fit
