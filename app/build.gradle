@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def releaseInfo = new groovy.json.JsonSlurper().parse(rootProject.file('release.json'))
+
+android {
+    namespace 'org.example.vitaviz.showcase'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'org.example.vitaviz.showcase'
+        minSdk 28
+        targetSdk 36
+        versionCode releaseInfo.versionCode
+        versionName releaseInfo.demo
+    }
+    sourceSets.main.assets.srcDir(rootProject.file('web/android-assets'))
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures {
+        buildConfig true
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity-ktx:1.10.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+    implementation 'com.google.guava:guava:31.1-android'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
+
+// Keep generated assets out of source control.
+tasks.register("stageSite", Sync) {
+    from rootProject.file("web/dist")
+    into rootProject.file("web/android-assets/site")
+
+}
+preBuild.dependsOn stageSite
+preBuild.doFirst {
+    if (!rootProject.file("web/dist/index.html").isFile()) {
+        throw new GradleException("Run npm run build in web first")
+    }
+}
