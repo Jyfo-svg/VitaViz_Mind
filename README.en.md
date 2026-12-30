@@ -1,12 +1,11 @@
-# VitaViz · Personal health and cycling analytics
+# VitaViz · Personal Health Visualization and AI-Assisted Analysis System
 
 [中文](README.md) · [Architecture and sync](docs/architecture.md) · [Build guide](docs/build.md) · [Milestones](CHANGELOG.md)
 
-One ride can reach a phone through Health Connect and a bike computer through iGPSPORT. A heart rate sample may arrive a day later. VitaViz brings these records into one Android dashboard while keeping provisional daily estimates separate from historical comparisons.
 
 The product baseline is **Android 6.8.1, version code 60802**, released on both the production and Demo channels. This repository contains a separately packaged offline showcase derived from the Demo UI, plus executable examples of the sync contracts.
 
-| Overview | Trends | Cycling | Local assistant |
+| Overview | Trends | Sport Analysis | AI Q&A|
 |:---:|:---:|:---:|:---:|
 | ![Daily health cards](docs/screens/overview.png) | ![Steps and energy](docs/screens/trends.png) | ![Cycling summary](docs/screens/cycling.png) | ![Simulated chat](docs/screens/assistant.png) |
 
