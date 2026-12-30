@@ -1,6 +1,6 @@
 # 健康数据总览和交互式可视化面板
 
-> 历史网页原型已停止发布。此归档不包含个人数据快照。
+ > **历史网页原型（已停止维护公开数据看板）**：VitaViz 已进入 Android APK 阶段。本仓库目前仍保存早期 Web 工程。请勿发布真实健康或骑行数据。
 
 Windows 本地采集与分析应用。主手机负责蓝牙同步，电脑通过 MuMu 模拟器 12 中登录同一账号的华为运动健康 App 读取云端看板。账号登录由用户在模拟器内完成。
 
@@ -66,7 +66,8 @@ npm run build
 ```powershell
 npm ci
 New-Item -ItemType Directory -Force data | Out-Null
-# 仅使用本地虚构基线 data/baseline.json。
+ # 使用已授权的本地脱敏基线文件；不再从公开看板下载。
+Copy-Item "D:\path\sanitized-baseline.json" data/baseline.json
 $huawei = "D:\path\HUAWEI_HEALTH.zip"
 $strava = "D:\path\strava.zip"
 npm run import:archives -- "$huawei" "$strava" --web data/baseline.json
