@@ -1,7 +1,7 @@
 import SlidingSelector from "./SlidingSelector";
 import MetricPicker, { EMPTY_METRIC } from "./MetricPicker";
 import { catalog as metrics, availableExplorerMetrics } from "../utils/metricCatalog";
-import { useState } from "react";
+import { memo, useState } from "react";
 import {
   ChartNoAxesCombined,
   ChartScatter,
@@ -19,7 +19,7 @@ const formatValue = (value: unknown) =>
     ? (Number.isInteger(value) ? String(value) : value.toFixed(1))
     : "—";
 
-export default function MultiMetricExplorer({ points, availability }: { points: Point[]; availability: Point[] }) {
+const MultiMetricExplorer = memo(function MultiMetricExplorer({ points, availability }: { points: Point[]; availability: Point[] }) {
   const [selectedA, A] = useState("steps"),
     [selectedB, B] = useState("active_kcal"),
     [scatter, S] = useState(false),
@@ -118,5 +118,7 @@ export default function MultiMetricExplorer({ points, availability }: { points: 
       </footer>
     </section>
   );
-}
+});
+
+export default MultiMetricExplorer;
 

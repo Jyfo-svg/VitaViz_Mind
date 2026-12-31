@@ -47,9 +47,12 @@ type Flight = {
 // Called synchronously after React commits the placeholder, before paint.
 // This is the only writer of scrollTop throughout the send.
 export function flyMessage({ log, turn, bubble, origin, scroll, landed }: Flight) {
-  turn.style.minHeight = computeTurnStageMinHeight(log.clientHeight) + "px";
+  const logCss = getComputedStyle(log);
+  const padTop = number(logCss.paddingTop) || 6;
+  const padBottom = number(logCss.paddingBottom) || 12;
+  turn.style.minHeight = computeTurnStageMinHeight(log.clientHeight, padTop + padBottom) + "px";
   const startScroll = log.scrollTop;
-  const target = computePinnedTurnScrollTop(turn.offsetTop);
+  const target = computePinnedTurnScrollTop(turn.offsetTop, padTop);
   if (!origin || document.hidden) {
     scroll(target);
     landed();
@@ -73,6 +76,9 @@ export function flyMessage({ log, turn, bubble, origin, scroll, landed }: Flight
   shell.ariaHidden = "true";
   const background = document.createElement("div");
   background.style.backgroundColor = tint;
+  background.style.border = css.border;
+  background.style.boxShadow = css.boxShadow;
+  background.style.boxSizing = "border-box";
   const text = document.createElement("div");
   text.textContent = bubble.textContent;
   text.style.fontFamily = origin.font;

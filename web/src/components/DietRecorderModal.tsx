@@ -57,7 +57,9 @@ import {
   type DietUnitBaseline,
 } from "../utils/dietWeightCalc";
 import { setNativeModalOverlay } from "../utils/nativeBridge";
+import DashboardSelect from "./DashboardSelect";
 import LiquidSlider, { type LiquidSliderOption } from "./LiquidSlider";
+import { GlassCalendar } from "./glass/GlassCalendar";
 
 // In-memory day cache so tapping "+" renders cached entries on frame 0 with zero loading stall.
 const dietDayCache = new Map<string, DietDayDetailResponse>();
@@ -207,6 +209,7 @@ export default function DietRecorderModal({
   closeFnRef.current = close;
 
   const [date, setDate] = useState(initialDate || beijingDate());
+  const [calOpen, setCalOpen] = useState(false);
   const [mealType, setMealType] = useState<MealType>("lunch");
 
   const [dayDetail, setDayDetail] = useState<DietDayDetailResponse | null>(
@@ -882,12 +885,16 @@ export default function DietRecorderModal({
               <button type="button" aria-label="前一天" onClick={() => setDate(shiftDate(date, -1))}>
                 <ChevronLeft />
               </button>
-              <input
-                type="date"
+              <button
+                type="button"
+                className="diet-date-btn vv-date-trigger"
                 aria-label="选择饮食日期"
-                value={date}
-                onChange={(e) => e.target.value && setDate(e.target.value)}
-              />
+                aria-haspopup="dialog"
+                aria-expanded={calOpen}
+                onClick={() => setCalOpen(true)}
+              >
+                {date}
+              </button>
               <button type="button" aria-label="后一天" onClick={() => setDate(shiftDate(date, 1))}>
                 <ChevronRight />
               </button>
@@ -897,6 +904,14 @@ export default function DietRecorderModal({
                 </button>
               )}
             </div>
+            <GlassCalendar
+              open={calOpen}
+              value={date}
+              maxDate={beijingDate()}
+              title="选择饮食日期"
+              onConfirm={(next) => setDate(next)}
+              onClose={() => setCalOpen(false)}
+            />
             <button
               type="button"
               className="diet-close-btn"
@@ -1051,13 +1066,14 @@ export default function DietRecorderModal({
                   </label>
                   <label>
                     标签基准
-                    <select
+                    <DashboardSelect
+                      aria-label="标签基准"
                       value={labelBasis}
-                      onChange={(e) => setLabelBasis(e.target.value as "100g" | "serving")}
+                      onValue={(v) => setLabelBasis(v as "100g" | "serving")}
                     >
                       <option value="100g">每 100g / 100ml</option>
                       <option value="serving">每份（自定义克数）</option>
-                    </select>
+                    </DashboardSelect>
                   </label>
                   {labelBasis === "serving" && (
                     <label>
@@ -1072,13 +1088,14 @@ export default function DietRecorderModal({
                   )}
                   <label>
                     能量单位
-                    <select
+                    <DashboardSelect
+                      aria-label="能量单位"
                       value={labelEnergyUnit}
-                      onChange={(e) => setLabelEnergyUnit(e.target.value as "kcal" | "kj")}
+                      onValue={(v) => setLabelEnergyUnit(v as "kcal" | "kj")}
                     >
                       <option value="kcal">千卡 (kcal)</option>
                       <option value="kj">千焦 (kJ)</option>
-                    </select>
+                    </DashboardSelect>
                   </label>
                   <label>
                     能量 *
@@ -1248,10 +1265,11 @@ export default function DietRecorderModal({
                         </label>
                         <label>
                           单位
-                          <select
+                          <DashboardSelect
+                            aria-label="食物单位"
                             value={item.unit}
-                            onChange={(e) => {
-                              const u = e.target.value as FoodUnit;
+                            onValue={(v) => {
+                              const u = v as FoodUnit;
                               updateDraft(item.tempId, (p) => ({
                                 ...p,
                                 unit: u,
@@ -1264,7 +1282,7 @@ export default function DietRecorderModal({
                                 {FOOD_UNIT_LABELS[u]}
                               </option>
                             ))}
-                          </select>
+                          </DashboardSelect>
                         </label>
                         <label>
                           折合克重 (g)

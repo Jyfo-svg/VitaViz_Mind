@@ -1,6 +1,6 @@
 import { flushSync } from "react-dom";
 import { captureTextOrigin, flyMessage } from "../utils/sendFlight";
-import { useLayoutEffect, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { memo, useLayoutEffect, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertCircle,
   ArrowUp,
@@ -31,6 +31,7 @@ import {
   utf8ByteLength,
 } from "../utils/aiFormat";
 import {
+  computeLatestReplyScrollTop,
   computeLongReplyFollowScrollTop,
   computePinnedTurnScrollTop,
   computeTurnStageMinHeight,
@@ -138,7 +139,7 @@ function CompactEvidence({ toolCalls }: { toolCalls?: AiToolCallSummary[] }) {
   );
 }
 
-export default function AiTabPage({
+const AiTabPage = memo(function AiTabPage({
   active,
   aiRuntime,
   cloudAuth,
@@ -190,6 +191,8 @@ export default function AiTabPage({
   const expectedScrollTopRef = useRef<number | null>(null);
   const userDetachedRef = useRef(false);
   const lastScrollTopRef = useRef(0);
+  const needsScrollToLatestRef = useRef(messages.length > 0);
+  const scrollAlignRafRef = useRef<number[]>([]);
 
   const surfaceRef = useRef<HTMLDivElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -232,6 +235,13 @@ export default function AiTabPage({
     if (!active || historyOpen || reducedMotion) finishFlight.current?.();
   }, [active, historyOpen, reducedMotion]);
 
+  function logVerticalPads(logEl: HTMLElement) {
+    const cs = getComputedStyle(logEl);
+    const top = parseFloat(cs.paddingTop) || 68;
+    const bottom = parseFloat(cs.paddingBottom) || 168;
+    return { top, bottom };
+  }
+
   function followGrowingReplyIfNeeded() {
     const logEl = logRef.current;
     const assistantEl = activeAssistantRef.current;
@@ -239,13 +249,14 @@ export default function AiTabPage({
     if (!logEl || !turnEl || !assistantEl || userDetachedRef.current) return;
     if (finishFlight.current) return;
 
+    const { bottom } = logVerticalPads(logEl);
     const contentBottomOffset = replyBottomInLog(logEl, assistantEl);
     const nextTop = computeLongReplyFollowScrollTop({
       userDetached: userDetachedRef.current,
       scrollTop: logEl.scrollTop,
       clientHeight: logEl.clientHeight,
       contentBottomOffset,
-      bottomBreathingPx: 18,
+      bottomBreathingPx: bottom + 10,
     });
     if (nextTop != null && nextTop > logEl.scrollTop) {
       applyProgrammaticScrollTop(logEl, nextTop);
@@ -305,6 +316,77 @@ export default function AiTabPage({
     typingRafRef.current = window.requestAnimationFrame(tick);
   }
 
+  function cancelPendingScrollAlign() {
+    for (const id of scrollAlignRafRef.current) {
+      window.cancelAnimationFrame(id);
+    }
+    scrollAlignRafRef.current = [];
+  }
+
+  function alignToLatestReplyNow() {
+    const logEl = logRef.current;
+    const turnEl = latestTurnRef.current;
+    if (!logEl || !turnEl || historyOpen || userDetachedRef.current || finishFlight.current) return;
+    const { top, bottom } = logVerticalPads(logEl);
+    const assistantEl = activeAssistantRef.current;
+    const replyBottomOffset = assistantEl ? replyBottomInLog(logEl, assistantEl) : null;
+    const nextTop = computeLatestReplyScrollTop({
+      scrollHeight: logEl.scrollHeight,
+      clientHeight: logEl.clientHeight,
+      turnOffsetTop: turnEl.offsetTop,
+      replyBottomOffset,
+      topPaddingPx: top,
+      bottomPaddingPx: bottom + 10,
+    });
+    applyProgrammaticScrollTop(logEl, nextTop);
+  }
+
+  // When mounting into an existing conversation, returning from another primary tab,
+  // closing history, or restoring a session, wait until layout settles and show the latest reply.
+  useLayoutEffect(() => {
+    if (!active || historyOpen || turns.length === 0) {
+      cancelPendingScrollAlign();
+      return;
+    }
+    if (turns.length > 0 && !userDetachedRef.current && needsScrollToLatestRef.current) {
+      alignToLatestReplyNow();
+      cancelPendingScrollAlign();
+      // Re-run once after frame layout/markdown/resize settles to prevent jumping back to msg 1.
+      const raf1 = window.requestAnimationFrame(() => {
+        if (!mounted.current || userDetachedRef.current || !needsScrollToLatestRef.current) return;
+        alignToLatestReplyNow();
+        const raf2 = window.requestAnimationFrame(() => {
+          if (!mounted.current || userDetachedRef.current || !needsScrollToLatestRef.current) return;
+          alignToLatestReplyNow();
+          needsScrollToLatestRef.current = false;
+          scrollAlignRafRef.current = [];
+        });
+        scrollAlignRafRef.current = [raf2];
+      });
+      scrollAlignRafRef.current = [raf1];
+    }
+  }, [active, historyOpen, turns.length, turnStageMinHeight]);
+
+  // Mark for re-alignment whenever the user leaves the AI tab or opens history,
+  // or resets to a new empty conversation.
+  useEffect(() => {
+    if (!active || historyOpen) {
+      cancelPendingScrollAlign();
+      if (turns.length > 0) {
+        userDetachedRef.current = false;
+        needsScrollToLatestRef.current = true;
+      }
+    }
+  }, [active, historyOpen, turns.length]);
+
+  useEffect(() => {
+    if (turns.length === 0) {
+      cancelPendingScrollAlign();
+      userDetachedRef.current = false;
+      needsScrollToLatestRef.current = false;
+    }
+  }, [turns.length]);
+
   // Stop typewriter & haptics immediately when leaving AI tab, entering background, or unmounting
   useEffect(() => {
     if (!active && activeTypingIdRef.current) {
@@ -322,6 +404,7 @@ export default function AiTabPage({
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
+      cancelPendingScrollAlign();
       stopLocalTypewriter(false);
       finishFlight.current?.();
     };
@@ -351,7 +434,8 @@ export default function AiTabPage({
     const el = logRef.current;
     if (!el || historyOpen) return;
     const syncStageHeight = () => {
-      const nextH = computeTurnStageMinHeight(el.clientHeight);
+      const { top, bottom } = logVerticalPads(el);
+      const nextH = computeTurnStageMinHeight(el.clientHeight, top + bottom);
       setTurnStageMinHeight((prev) => (Math.abs(prev - nextH) >= 2 ? nextH : prev));
     };
     syncStageHeight();
@@ -369,6 +453,8 @@ export default function AiTabPage({
 
   function handleUserScrollIntent() {
     finishFlight.current?.();
+    cancelPendingScrollAlign();
+    needsScrollToLatestRef.current = false;
   }
 
   function handleLogScroll() {
@@ -688,13 +774,10 @@ export default function AiTabPage({
                     onClick={() => {
                       stopLocalTypewriter(false);
                       finishFlight.current?.();
+                      cancelPendingScrollAlign();
                       userDetachedRef.current = false;
+                      needsScrollToLatestRef.current = true;
                       onRestoreSession(sess);
-                      window.requestAnimationFrame(() => {
-                        if (latestTurnRef.current) {
-                          if (logRef.current) applyProgrammaticScrollTop(logRef.current, computePinnedTurnScrollTop(latestTurnRef.current.offsetTop));
-                        }
-                      });
                     }}
                   >
                     <strong style={{ fontSize: 14, color: "var(--vv-ink)" }}>
@@ -822,57 +905,61 @@ export default function AiTabPage({
           </div>
         )}
 
-        <form
-          className="vv-ai-composer"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (isBusy) {
-              handleStopAction();
-              return;
-            }
-            if (canSend) void submitMessage(input);
-          }}
-        >
-          <textarea
-            ref={textareaRef}
-            rows={1}
-            value={input}
-            disabled={!isServiceReady || pending}
-            aria-label="输入健康问题"
-            placeholder={
-              isServiceReady ? "问问你的健康数据…" : "云端 AI 暂未就绪"
-            }
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-          />
-          {isBusy ? (
-            <button
-              type="button"
-              className="vv-ai-send vv-ai-stop"
-              aria-label={pending ? "停止等待回复" : "停止逐字显示"}
-              title={pending ? "停止等待回复" : "停止本地逐字显示"}
-              onClick={handleStopAction}
-            >
-              <Square size={15} />
-            </button>
-          ) : (
-            <button
-              type="submit"
-              className="vv-ai-send"
-              aria-label="发送"
-              onMouseDown={(e) => e.preventDefault()}
-              disabled={!canSend}
-            >
-              <ArrowUp />
-            </button>
+        <div className="vv-ai-composer-float">
+          <form
+            className="vv-ai-composer"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (isBusy) {
+                handleStopAction();
+                return;
+              }
+              if (canSend) void submitMessage(input);
+            }}
+          >
+            <textarea
+              ref={textareaRef}
+              rows={1}
+              value={input}
+              disabled={!isServiceReady || pending}
+              aria-label="输入健康问题"
+              placeholder={
+                isServiceReady ? "问问你的健康数据…" : "云端 AI 暂未就绪"
+              }
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+            />
+            {isBusy ? (
+              <button
+                type="button"
+                className="vv-ai-send vv-ai-stop"
+                aria-label={pending ? "停止等待回复" : "停止逐字显示"}
+                title={pending ? "停止等待回复" : "停止本地逐字显示"}
+                onClick={handleStopAction}
+              >
+                <Square size={15} />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="vv-ai-send"
+                aria-label="发送"
+                onMouseDown={(e) => e.preventDefault()}
+                disabled={!canSend}
+              >
+                <ArrowUp />
+              </button>
+            )}
+          </form>
+          {overLimit && (
+            <div className="vv-sub" style={{ color: "var(--vv-heart)", marginTop: 4, paddingLeft: 12 }}>
+              消息超出长度限制，请精简后再发送。
+            </div>
           )}
-        </form>
-        {overLimit && (
-          <div className="vv-sub" style={{ color: "var(--vv-heart)", marginTop: 4, paddingLeft: 4 }}>
-            消息超出长度限制，请精简后再发送。
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );
-}
+});
+
+export default AiTabPage;

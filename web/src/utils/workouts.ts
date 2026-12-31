@@ -230,3 +230,12 @@ export function workoutShareSubtitle(
   const unit = metric === "minutes" ? "时长" : "热量";
   return `各运动${mode}${unit}${suffix}`;
 }
+
+export function formatWorkoutRatioBarTooltip(
+  item: { name: string; value: number },
+  unit: string,
+): string {
+  const rounded = Math.round(item.value * 10) / 10;
+  const formatted = Object.is(rounded, -0) || rounded === 0 ? "0" : String(rounded);
+  return `${item.name} ${formatted} ${unit}`;
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import {
   BarChart3,
   ChartNoAxesCombined,
@@ -32,6 +32,8 @@ import { workoutDays, type WorkoutDay } from "../utils/workouts";
 import { MacroShare, WorkoutRatioBar, WorkoutShare } from "./DomainShares";
 import { EChartBox, colors, grid, xAxis, yAxis } from "./EChartBox";
 import LiquidSlider, { type LiquidSliderOption } from "./LiquidSlider";
+import { useGlassGrade } from "./glass/grade";
+import { LinkedViewport, usePageLink } from "./glass/pageLink";
 import MacroTrend from "./MacroTrend";
 import MultiMetricExplorer from "./MultiMetricExplorer";
 import PeriodComparisonPanel from "./PeriodComparisonPanel";
@@ -67,7 +69,7 @@ interface TrendsPageProps {
 
 const TREND_PERIODS: readonly PeriodKind[] = ["week", "month", "year", "all"];
 
-export default function TrendsPage({
+const TrendsPage = memo(function TrendsPage({
   tab,
   onChangeTab,
   filter,
@@ -116,6 +118,13 @@ export default function TrendsPage({
     [timeline, workouts, grain],
   );
 
+  const glassGrade = useGlassGrade();
+  const trendIdx = Math.max(0, TREND_OPTIONS.findIndex((o) => o.value === tab));
+  const trendLink = usePageLink(TREND_OPTIONS, trendIdx, glassGrade > 0);
+  const visitedRef = useRef<Set<TrendTab>>(new Set([tab]));
+  visitedRef.current.add(tab);
+  const visited = visitedRef.current;
+
   return (
     <>
       <LiquidSlider
@@ -124,6 +133,8 @@ export default function TrendsPage({
         options={TREND_OPTIONS}
         value={tab}
         onChange={onChangeTab}
+        link={trendLink}
+        grade={glassGrade}
       />
 
       <UnifiedDateBar
@@ -135,43 +146,59 @@ export default function TrendsPage({
         ariaPrefix="趋势"
       />
 
-      {tab === "explore" && (
-        <div className="vv-embed-panel">
-          <MultiMetricExplorer points={explorePoints} availability={explorePoints} />
-        </div>
-      )}
+      <LinkedViewport link={trendLink} mode="panel" ariaLabel="趋势分析面板视口">
+        {visited.has("explore") && (
+          <div className={`vv-keep-pane ${tab === "explore" ? "is-active" : "is-hidden"}`}>
+            <div className="vv-embed-panel">
+              <MultiMetricExplorer points={explorePoints} availability={explorePoints} />
+            </div>
+          </div>
+        )}
 
-      {tab === "compare" && (
-        <div className="vv-embed-panel">
-          <PeriodComparisonPanel
-            points={allPoints}
-            filter={effectiveFilter}
-            minDate={minDate}
-            maxDate={maxDate}
-          />
-        </div>
-      )}
+        {visited.has("compare") && (
+          <div className={`vv-keep-pane ${tab === "compare" ? "is-active" : "is-hidden"}`}>
+            <div className="vv-embed-panel">
+              <PeriodComparisonPanel
+                points={allPoints}
+                filter={effectiveFilter}
+                minDate={minDate}
+                maxDate={maxDate}
+              />
+            </div>
+          </div>
+        )}
 
-      {tab === "sleep" && (
-        <SleepStructureTrend rows={filteredRows} points={points} chartPoints={chartPoints} />
-      )}
+        {visited.has("sleep") && (
+          <div className={`vv-keep-pane ${tab === "sleep" ? "is-active" : "is-hidden"}`}>
+            <SleepStructureTrend rows={filteredRows} points={points} chartPoints={chartPoints} />
+          </div>
+        )}
 
-      {tab === "sport" && <SportStatusTrend daily={workouts} />}
+        {visited.has("sport") && (
+          <div className={`vv-keep-pane ${tab === "sport" ? "is-active" : "is-hidden"}`}>
+            <SportStatusTrend daily={workouts} />
+          </div>
+        )}
 
-      {tab === "diet" && (
-        <DietBalanceTrend
-          rows={filteredRows}
-          days={timeline}
-          chartPoints={chartPoints}
-        />
-      )}
+        {visited.has("diet") && (
+          <div className={`vv-keep-pane ${tab === "diet" ? "is-active" : "is-hidden"}`}>
+            <DietBalanceTrend
+              rows={filteredRows}
+              days={timeline}
+              chartPoints={chartPoints}
+            />
+          </div>
+        )}
+      </LinkedViewport>
     </>
   );
-}
+});
+
+export default TrendsPage;
 
 /* ---------------- 3. Sleep Structure ---------------- */
 
-function SleepStructureTrend({
+const SleepStructureTrend = memo(function SleepStructureTrend({
   rows,
   points,
   chartPoints,
@@ -316,11 +343,11 @@ function SleepStructureTrend({
       </section>
     </>
   );
-}
+});
 
 /* ---------------- 4. Sport Status (Top Donut "运动构成" + Merged Bar "运动占比") ---------------- */
 
-function SportStatusTrend({ daily }: { daily: Map<string, WorkoutDay> }) {
+const SportStatusTrend = memo(function SportStatusTrend({ daily }: { daily: Map<string, WorkoutDay> }) {
   const hasAny = useMemo(() => {
     for (const day of daily.values()) {
       for (const v of day.minutes.values()) {
@@ -356,11 +383,11 @@ function SportStatusTrend({ daily }: { daily: Map<string, WorkoutDay> }) {
       </section>
     </>
   );
-}
+});
 
 /* ---------------- 5. Diet & Nutrition Balance ---------------- */
 
-function DietBalanceTrend({
+const DietBalanceTrend = memo(function DietBalanceTrend({
   rows,
   days,
   chartPoints,
@@ -483,4 +510,4 @@ function DietBalanceTrend({
       </section>
     </>
   );
-}
+});

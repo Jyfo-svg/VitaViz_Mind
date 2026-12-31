@@ -16,10 +16,13 @@ import { applyTheme, readTheme, useReducedMotion } from "./appearance";
 import AiTabPage, { type ArchivedAiSession } from "./components/AiTabPage";
 import DemoFeedbackModal from "./components/DemoFeedbackModal";
 import DietRecorderModal from "./components/DietRecorderModal";
+import { consumeGlassOverlayPopState } from "./components/glass/overlayBack";
 import { isChartInspecting } from "./components/EChartBox";
 import type { CloudAuthState, HealthAiStatusState } from "./types/panel";
 import HealthReportsPanel from "./components/HealthReportsPanel";
 import LiquidSlider, { type LiquidSliderOption } from "./components/LiquidSlider";
+import { useGlassGrade } from "./components/glass/grade";
+import { LinkedViewport, usePageLink } from "./components/glass/pageLink";
 import {ThemePicker} from "./components/ThemePicker";
 import MetricDetailPage from "./components/MetricDetailPage";
 import OverviewPage, { type MetricDetailKind } from "./components/OverviewPage";
@@ -74,6 +77,7 @@ const DETAIL_TITLES: Record<MetricDetailKind, string> = {
 export default function App() {
   const [theme,setTheme] = useState(readTheme);
   const reducedMotion = useReducedMotion();
+  const glassGrade = useGlassGrade();
 
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
@@ -376,9 +380,12 @@ export default function App() {
   }, [reducedMotion]);
 
   // Single authoritative Android Back / History popstate dispatcher:
-  // Pops strictly 1 UI layer per back press: diet-edit -> diet-modal -> other modal -> subpage
+  // Pops strictly 1 UI layer per back press: glass-overlay -> diet-edit -> diet-modal -> other modal -> subpage
   useEffect(() => {
     const onPopState = () => {
+      if (consumeGlassOverlayPopState()) {
+        return;
+      }
       if (closingWholeDietModalRef.current) {
         closingWholeDietModalRef.current = false;
         dietEditOpenRef.current = false;
@@ -520,19 +527,44 @@ export default function App() {
     }
   }
 
-  function switchPrimaryTab(next: PrimaryTab) {
-    if (subPage !== null) {
+  const [visitedTabs, setVisitedTabs] = useState<Set<PrimaryTab>>(() => new Set(["overview"]));
+
+  const switchPrimaryTab = useCallback((next: PrimaryTab) => {
+    if (subPageRef.current !== null) {
       closeSubPage();
-    } else if (scrollAreaRef.current) {
-      scrollPositionsRef.current[primaryTab] = scrollAreaRef.current.scrollTop;
     }
-    setPrimaryTab(next);
-    window.requestAnimationFrame(() => {
-      if (scrollAreaRef.current) {
-        scrollAreaRef.current.scrollTop = scrollPositionsRef.current[next] ?? 0;
-      }
+    setVisitedTabs((prev) => {
+      if (prev.has(next)) return prev;
+      const copy = new Set(prev);
+      copy.add(next);
+      return copy;
     });
-  }
+    setPrimaryTab(next);
+  }, []);
+
+  const handleOpenDetail = useCallback((kind: MetricDetailKind) => {
+    setDetailFilter({ period: "day", anchor: overviewDate });
+    openSubPage(kind);
+  }, [overviewDate, openSubPage]);
+
+  const handleOpenReport = useCallback(() => {
+    const active = overviewReportType === "weekly" ? latestWeeklyReport : latestDailyReport;
+    setReportTargetDate(active?.endDate);
+    openSubPage("report");
+  }, [overviewReportType, latestWeeklyReport, latestDailyReport, openSubPage]);
+
+  const handleSportFilterChange = useCallback((tabKey: SportTab, next: PeriodFilter) => {
+    setSportFilters((prev) => ({ ...prev, [tabKey]: next }));
+  }, []);
+
+  const handleCloseAiHistory = useCallback(() => setAiHistoryOpen(false), []);
+  const handleRefreshAiHealth = useCallback(() => {
+    void refreshAiHealthOnly();
+  }, [refreshAiHealthOnly]);
+  const handleNoop = useCallback(() => {}, []);
+  const handleOpenFeedback = useCallback(() => {
+    openSimpleModal("feedback");
+  }, []);
 
   function handleNewAiChat() {
     if (aiPending) return;
@@ -587,6 +619,8 @@ export default function App() {
   const subPageCovering = hasSubPage && subPagePhase === "open";
   const isAiTab = primaryTab === "ai";
   const dockHidden = (isAiTab && imeOpen) || subPageCovering;
+  const primaryTabIndex = Math.max(0, PRIMARY_NAV_OPTIONS.findIndex((o) => o.value === primaryTab));
+  const primaryNavLink = usePageLink(PRIMARY_NAV_OPTIONS, primaryTabIndex, glassGrade > 0);
 
 
   return (
@@ -721,109 +755,109 @@ export default function App() {
           )}
         </header>
 
-        {isAiTab ? (
-          <AiTabPage
-            active={!hasSubPage && primaryTab === "ai"}
-            aiRuntime={aiRuntime}
-            cloudAuth={cloudAuth}
-            status={aiStatus}
-            onRefreshStatus={() => void refreshAiHealthOnly()}
-            onCloudLogout={() => {}}
-            onCloudUnauthorized={handleCloudUnauthorized}
-            historyOpen={aiHistoryOpen}
-            onCloseHistory={() => setAiHistoryOpen(false)}
-            messages={aiMessages}
-            setMessages={setAiMessages}
-            conversationId={aiConversationId}
-            setConversationId={setAiConversationId}
-            archivedSessions={aiArchived}
-            onRestoreSession={handleRestoreAiSession}
-            pending={aiPending}
-            setPending={setAiPending}
-            biometricStatus={biometricStatus}
-            biometricBusy={false}
-            biometricMessage={null}
-            onToggleBiometric={() => {}}
-            onOpenDemoFeedback={isDemoMode ? () => openSimpleModal("feedback") : undefined}
-          />
-        ) : (
-          <main
-            ref={scrollAreaRef}
-            className="vv-main vv-scroll-area"
-            onScroll={() => {
-              if (scrollAreaRef.current) {
-                scrollPositionsRef.current[primaryTab] = scrollAreaRef.current.scrollTop;
-              }
-            }}
-          >
-            {notice && (
-              <div className="vv-notice" role="status">
-                <span>{notice}</span>
-                <div style={{ display: "flex", gap: 6 }}>
-                  <button type="button" onClick={() => void refresh()}>
-                    重试
-                  </button>
-                  <button type="button" onClick={() => setNotice("")}>
-                    关闭
-                  </button>
-                </div>
-              </div>
-            )}
+        <LinkedViewport link={primaryNavLink} mode="page" ariaLabel="主页面视口">
+          {visitedTabs.has("overview") && (
+            <div className={`vv-tab-pane ${primaryTab === "overview" ? "is-active" : "is-hidden"}`}>
+              <main className="vv-main vv-scroll-area" data-tab-scroll="overview">
+                {notice && primaryTab === "overview" && (
+                  <div className="vv-notice" role="status">
+                    <span>{notice}</span>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <button type="button" onClick={() => void refresh()}>
+                        重试
+                      </button>
+                      <button type="button" onClick={() => setNotice("")}>
+                        关闭
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <OverviewPage
+                  selectedDate={overviewDate}
+                  minDate={minDate}
+                  maxDate={maxDate}
+                  onChangeDate={setOverviewDate}
+                  rowByDate={rowByDate}
+                  pointByDate={pointByDate}
+                  ridesByDate={ridesByDate}
+                  reportType={overviewReportType}
+                  onChangeReportType={setOverviewReportType}
+                  latestDailyReport={latestDailyReport}
+                  latestWeeklyReport={latestWeeklyReport}
+                  reportsLoading={reportsLoading}
+                  onOpenReport={handleOpenReport}
+                  onOpenDetail={handleOpenDetail}
+                  loading={loading}
+                />
+              </main>
+            </div>
+          )}
 
-            {primaryTab === "overview" ? (
-              <OverviewPage
-                selectedDate={overviewDate}
-                minDate={minDate}
-                maxDate={maxDate}
-                onChangeDate={setOverviewDate}
-                rowByDate={rowByDate}
-                pointByDate={pointByDate}
-                ridesByDate={ridesByDate}
-                reportType={overviewReportType}
-                onChangeReportType={setOverviewReportType}
-                latestDailyReport={latestDailyReport}
-                latestWeeklyReport={latestWeeklyReport}
-                reportsLoading={reportsLoading}
-                onOpenReport={() => {
-                  const active = overviewReportType === "weekly" ? latestWeeklyReport : latestDailyReport;
-                  setReportTargetDate(active?.endDate);
-                  openSubPage("report");
-                }}
-                onOpenDetail={(kind) => {
-                  setDetailFilter({ period: "day", anchor: overviewDate });
-                  openSubPage(kind);
-                }}
-                loading={loading}
+          {visitedTabs.has("trends") && (
+            <div className={`vv-tab-pane ${primaryTab === "trends" ? "is-active" : "is-hidden"}`}>
+              <main className="vv-main vv-scroll-area" data-tab-scroll="trends">
+                <TrendsPage
+                  tab={trendTab}
+                  onChangeTab={setTrendTab}
+                  filter={trendFilter}
+                  onChangeFilter={setTrendFilter}
+                  minDate={minDate}
+                  maxDate={maxDate}
+                  rows={rows}
+                  allPoints={allPoints}
+                  rides={rides}
+                />
+              </main>
+            </div>
+          )}
+
+          {visitedTabs.has("ai") && (
+            <div className={`vv-tab-pane ${primaryTab === "ai" ? "is-active" : "is-hidden"}`}>
+              <AiTabPage
+                active={!hasSubPage && primaryTab === "ai"}
+                aiRuntime={aiRuntime}
+                cloudAuth={cloudAuth}
+                status={aiStatus}
+                onRefreshStatus={handleRefreshAiHealth}
+                onCloudLogout={handleNoop}
+                onCloudUnauthorized={handleCloudUnauthorized}
+                historyOpen={aiHistoryOpen}
+                onCloseHistory={handleCloseAiHistory}
+                messages={aiMessages}
+                setMessages={setAiMessages}
+                conversationId={aiConversationId}
+                setConversationId={setAiConversationId}
+                archivedSessions={aiArchived}
+                onRestoreSession={handleRestoreAiSession}
+                pending={aiPending}
+                setPending={setAiPending}
+                biometricStatus={biometricStatus}
+                biometricBusy={false}
+                biometricMessage={null}
+                onToggleBiometric={handleNoop}
+                onOpenDemoFeedback={isDemoMode ? handleOpenFeedback : undefined}
               />
-            ) : primaryTab === "trends" ? (
-              <TrendsPage
-                tab={trendTab}
-                onChangeTab={setTrendTab}
-                filter={trendFilter}
-                onChangeFilter={setTrendFilter}
-                minDate={minDate}
-                maxDate={maxDate}
-                rows={rows}
-                allPoints={allPoints}
-                rides={rides}
-              />
-            ) : (
-              <SportsPage
-                tab={sportTab}
-                onChangeTab={setSportTab}
-                filters={sportFilters}
-                onChangeFilter={(tabKey, next) =>
-                  setSportFilters((prev) => ({ ...prev, [tabKey]: next }))
-                }
-                minDate={minDate}
-                maxDate={maxDate}
-                rows={rows}
-                rides={rides}
-                rideError={rideError}
-              />
-            )}
-          </main>
-        )}
+            </div>
+          )}
+
+          {visitedTabs.has("sports") && (
+            <div className={`vv-tab-pane ${primaryTab === "sports" ? "is-active" : "is-hidden"}`}>
+              <main className="vv-main vv-scroll-area" data-tab-scroll="sports">
+                <SportsPage
+                  tab={sportTab}
+                  onChangeTab={setSportTab}
+                  filters={sportFilters}
+                  onChangeFilter={handleSportFilterChange}
+                  minDate={minDate}
+                  maxDate={maxDate}
+                  rows={rows}
+                  rides={rides}
+                  rideError={rideError}
+                />
+              </main>
+            </div>
+          )}
+        </LinkedViewport>
       </div>
 
       {/* Independent Top-Level Fixed Capsule Navigation Layer (ZERO transformed ancestors!) */}
@@ -838,6 +872,8 @@ export default function App() {
           options={PRIMARY_NAV_OPTIONS}
           value={primaryTab}
           onChange={switchPrimaryTab}
+          link={primaryNavLink}
+          grade={glassGrade}
         />
       </nav>
 

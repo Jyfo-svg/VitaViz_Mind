@@ -1,3 +1,4 @@
+import { memo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   canShiftPeriod,
@@ -9,6 +10,7 @@ import {
   type PeriodKind,
 } from "../utils/beijingDate";
 import LiquidSlider from "./LiquidSlider";
+import { GlassCalendar } from "./glass/GlassCalendar";
 
 interface UnifiedDateBarProps {
   filter: PeriodFilter;
@@ -20,7 +22,7 @@ interface UnifiedDateBarProps {
   periods?: readonly PeriodKind[];
 }
 
-export default function UnifiedDateBar({
+const UnifiedDateBar = memo(function UnifiedDateBar({
   filter,
   minDate,
   maxDate,
@@ -28,6 +30,7 @@ export default function UnifiedDateBar({
   ariaPrefix = "时间范围",
   periods,
 }: UnifiedDateBarProps) {
+  const [calOpen, setCalOpen] = useState(false);
   const options = periods
     ? PERIOD_OPTIONS.filter((opt) => periods.includes(opt.value))
     : PERIOD_OPTIONS;
@@ -67,27 +70,23 @@ export default function UnifiedDateBar({
         >
           <ChevronLeft />
         </button>
-        <div className={`vv-date-center ${effectiveFilter.period === "all" ? "is-all" : ""}`}>
-          <span className="vv-date-text">{rangeLabel}</span>
-          {effectiveFilter.period !== "all" && (
-            <>
-              <CalendarDays className="vv-date-cal-ico" aria-hidden="true" />
-              <input
-                type="date"
-                className="vv-date-input"
-                aria-label="选择日期"
-                value={effectiveFilter.anchor}
-                min={minDate}
-                max={maxDate}
-                onChange={(e) => {
-                  if (e.target.value) {
-                    onChange({ period: effectivePeriod, anchor: clampDateStr(e.target.value, minDate, maxDate) });
-                  }
-                }}
-              />
-            </>
-          )}
-        </div>
+        {effectiveFilter.period !== "all" ? (
+          <button
+            type="button"
+            className="vv-date-center vv-date-trigger"
+            aria-label="选择日期"
+            aria-haspopup="dialog"
+            aria-expanded={calOpen}
+            onClick={() => setCalOpen(true)}
+          >
+            <span className="vv-date-text">{rangeLabel}</span>
+            <CalendarDays className="vv-date-cal-ico" aria-hidden="true" />
+          </button>
+        ) : (
+          <div className="vv-date-center is-all">
+            <span className="vv-date-text">{rangeLabel}</span>
+          </div>
+        )}
         <button
           type="button"
           className="vv-date-nav-btn"
@@ -98,6 +97,20 @@ export default function UnifiedDateBar({
           <ChevronRight />
         </button>
       </div>
+
+      <GlassCalendar
+        open={calOpen}
+        value={effectiveFilter.anchor}
+        minDate={minDate}
+        maxDate={maxDate}
+        title="选择日期"
+        onConfirm={(next) =>
+          onChange({ period: effectivePeriod, anchor: clampDateStr(next, minDate, maxDate) })
+        }
+        onClose={() => setCalOpen(false)}
+      />
     </div>
   );
-}
+});
+
+export default UnifiedDateBar;
