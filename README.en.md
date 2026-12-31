@@ -1,4 +1,4 @@
-# VitaViz · Personal Health & Cycling Analytics
+# VitaViz · Personal Health Interactive Visualization and AI-Assisted Analysis System
 
 [中文](README.md) · [Architecture](docs/architecture.md) · [Build Guide](docs/build.md) · [Verification](docs/verification.md) · [Scope & Privacy](docs/scope.md) · [Milestones](CHANGELOG.md)
 
