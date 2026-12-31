@@ -1,5 +1,6 @@
+import { memo, useState } from "react";
 import {useEnergy} from "../utils/energyView";
-import { reportHeadline } from "./ReportRows";
+import { reportBrief } from "./ReportRows";
 import {
   CalendarDays,
   ChevronRight,
@@ -24,6 +25,7 @@ import type { Ride } from "../utils/cycling";
 import { nutrition } from "../utils/nutrition";
 import { mergeWorkoutDay } from "../utils/workouts";
 import LiquidSlider from "./LiquidSlider";
+import { GlassCalendar } from "./glass/GlassCalendar";
 
 export type MetricDetailKind = "sleep" | "heart" | "diet" | "activity";
 
@@ -82,7 +84,7 @@ function buildMiniBars(
   });
 }
 
-export default function OverviewPage({
+const OverviewPage = memo(function OverviewPage({
   selectedDate,
   minDate,
   maxDate,
@@ -99,8 +101,10 @@ export default function OverviewPage({
   onOpenDetail,
   loading,
 }: OverviewPageProps) {
+  const [calOpen, setCalOpen] = useState(false);
   const activeReport = reportType === "daily" ? latestDailyReport : latestWeeklyReport;
-  const reportText = activeReport ? reportHeadline(activeReport)+"。" : "";
+  const brief = activeReport ? reportBrief(activeReport) : null;
+  const reportText = brief?.text ?? "";
   const row = rowByDate.get(selectedDate);
   const pt = pointByDate.get(selectedDate);
   const energy = useEnergy(row);
@@ -126,6 +130,12 @@ export default function OverviewPage({
     mergedWorkouts.minutes.size > 0
       ? workoutMinutesFromMerged
       : pt?.v.workout_minutes ?? pt?.v.exercise ?? null;
+  const validWorkoutMinutes =
+    typeof workoutMinutes === "number" && Number.isFinite(workoutMinutes) && workoutMinutes > 0
+      ? workoutMinutes
+      : null;
+  const avgBpmText = bpm(pt?.v.avg_bpm);
+  const balanceText = formatSignedInt(balanceKcal);
 
   const sleepBars = buildMiniBars(selectedDate, (d) => pointByDate.get(d)?.v.total_minutes);
   const heartBars = buildMiniBars(selectedDate, (d) => pointByDate.get(d)?.v.avg_bpm);
@@ -160,8 +170,8 @@ export default function OverviewPage({
       icon: HeartPulse,
       tone: "var(--vv-heart)",
       tint: "var(--vv-heart-bg)",
-      value: bpm(pt?.v.avg_bpm),
-      unit: "",
+      value: avgBpmText,
+      unit: avgBpmText !== "—" ? "bpm" : "",
       sub: [`最高 ${bpm(pt?.v.max_bpm)} bpm`, `最低 ${bpm(pt?.v.min_bpm)} bpm`],
       bars: heartBars,
     },
@@ -171,8 +181,8 @@ export default function OverviewPage({
       icon: Utensils,
       tone: "var(--vv-diet)",
       tint: "var(--vv-diet-bg)",
-      value: formatSignedInt(balanceKcal),
-      unit: "",
+      value: balanceText,
+      unit: balanceText !== "—" ? "kcal" : "",
       sub: [`摄入 ${num(nut?.intake_kcal,0).replaceAll(",","")} kcal`, `消耗 ${num(nut?.total_kcal,0).replaceAll(",","")} kcal`],
       bars: dietBars,
     },
@@ -184,14 +194,17 @@ export default function OverviewPage({
       tint: "var(--vv-activity-bg)",
       value: totalKcal != null ? num(totalKcal, 0) : "—",
       unit: totalKcal != null ? "kcal" : "",
-      sub: [energy?.state==="conflict" ? "数据待核对" : `${energy?.state==="pending"?"待校准 · ":""}活动消耗 ${num(active,0)} kcal`,
-        `${num(steps,0)} 步`, `运动 ${num(workoutMinutes,0)} 分钟`],
+      sub: [
+        energy?.state==="conflict" ? "数据待核对" : `${energy?.state==="pending"?"待校准 · ":""}活动消耗 ${num(active,0)} kcal`,
+        `${num(steps,0)} 步`,
+        ...(validWorkoutMinutes != null ? [`运动 ${num(validWorkoutMinutes,0)} 分钟`] : []),
+      ],
       bars: activityBars,
     },
   ];
 
   return (
-    <>
+    <div className="vv-overview-stack">
       {/* Layer 1: AI Health Report Card */}
       <section className="vv-card vv-brief" aria-label="AI 健康报告" onClick={e=>{if(!(e.target as Element).closest("button,[role=radiogroup],.vv-card-head"))onOpenReport()}}>
         <div className="vv-card-head">
@@ -238,24 +251,30 @@ export default function OverviewPage({
       {/* Layer 2: Fixed 2x2 Daily Metric Cards */}
       <div className="vv-section-row">
         <h2>单日数据</h2>
-        <div className="vv-day-chip">
+        <button
+          type="button"
+          className="vv-day-chip vv-date-trigger"
+          aria-label="切换单日日期"
+          aria-haspopup="dialog"
+          aria-expanded={calOpen}
+          onClick={() => setCalOpen(true)}
+        >
           <span>
             {formatShortCnDate(selectedDate)} · {weekdayZh(selectedDate)}
           </span>
           <CalendarDays aria-hidden="true" />
-          <input
-            type="date"
-            className="vv-date-input"
-            aria-label="切换单日日期"
-            value={selectedDate}
-            min={minDate}
-            max={maxDate}
-            onChange={(e) => {
-              if (e.target.value) onChangeDate(clampDateStr(e.target.value, minDate, maxDate));
-            }}
-          />
-        </div>
+        </button>
       </div>
+
+      <GlassCalendar
+        open={calOpen}
+        value={selectedDate}
+        minDate={minDate}
+        maxDate={maxDate}
+        title="切换单日日期"
+        onConfirm={(next) => onChangeDate(clampDateStr(next, minDate, maxDate))}
+        onClose={() => setCalOpen(false)}
+      />
 
       {loading ? (
         <div className="vv-tiles" role="status" aria-label="正在加载健康数据">
@@ -321,6 +340,8 @@ export default function OverviewPage({
           })}
         </div>
       )}
-    </>
+    </div>
   );
-}
+});
+
+export default OverviewPage;

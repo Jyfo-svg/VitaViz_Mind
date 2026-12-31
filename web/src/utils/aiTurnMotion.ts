@@ -120,3 +120,34 @@ export function computeLongReplyFollowScrollTop(params: {
   if (overflow <= 1) return null;
   return Math.round(params.scrollTop + overflow);
 }
+
+/**
+ * Compute target scrollTop when returning to the AI tab (or restoring a conversation).
+ * Prioritizes showing the end of the latest reply right above the composer:
+ * - If the latest turn fits comfortably in the viewport, pins the latest turn top so
+ *   both the user prompt and full reply are visible together.
+ * - If the latest reply overflows the viewport, scrolls so its end sits cleanly above
+ *   the composer with breathing padding.
+ * - Never returns a scrollTop beyond maxScrollTop.
+ */
+export function computeLatestReplyScrollTop(params: {
+  scrollHeight: number;
+  clientHeight: number;
+  turnOffsetTop: number;
+  replyBottomOffset?: number | null;
+  topPaddingPx?: number;
+  bottomPaddingPx?: number;
+}): number {
+  const maxScroll = Math.max(0, Math.round(params.scrollHeight - params.clientHeight));
+  if (params.clientHeight <= 0 || maxScroll <= 0) return 0;
+  const pinnedTop = computePinnedTurnScrollTop(params.turnOffsetTop, params.topPaddingPx ?? 6);
+  const bottomPadding = params.bottomPaddingPx ?? 18;
+  const targetBottom =
+    typeof params.replyBottomOffset === "number" && Number.isFinite(params.replyBottomOffset)
+      ? params.replyBottomOffset + bottomPadding - params.clientHeight
+      : params.scrollHeight - params.clientHeight;
+  if (targetBottom > pinnedTop) {
+    return Math.max(0, Math.min(maxScroll, Math.round(targetBottom)));
+  }
+  return Math.max(0, Math.min(maxScroll, pinnedTop));
+}

@@ -1,19 +1,23 @@
+import { memo, useMemo } from "react";
+import type { EChartsOption } from "echarts";
 import type { Point } from "../utils/analytics";
 import { EChartBox, grid, xAxis, yAxis } from "./EChartBox";
 
 const macros = [["carbs_g", "碳水"], ["protein_g", "蛋白质"], ["fat_g", "脂肪"]] as const;
 
-export default function MacroTrend({ days }: { days: Point[] }) {
+const MacroTrend = memo(function MacroTrend({ days }: { days: Point[] }) {
   const zoom = days.length > 45;
-  return <>
-    <h3>每日三大营养素摄入趋势</h3>
-    <EChartBox label="每日三大营养素摄入趋势" option={{
+  const option = useMemo<EChartsOption>(
+    () => ({
       grid: { ...grid, left: 40, right: 14, top: 55, bottom: zoom ? 58 : 34 },
       legend: { top: 1 },
-      xAxis: xAxis(days.map(p => p.date)), yAxis: { ...yAxis, name: "g" },
+      xAxis: xAxis(days.map((p) => p.date)),
+      yAxis: { ...yAxis, name: "g" },
       dataZoom: zoom ? [{ type: "slider", height: 16, bottom: 4, showDetail: false }] : [],
       tooltip: {
-        trigger: "axis", triggerOn: "mousemove|click", confine: true,
+        trigger: "axis",
+        triggerOn: "mousemove|click",
+        confine: true,
         formatter(params) {
           const point = days[(Array.isArray(params) ? params[0] : params)?.dataIndex];
           if (!point) return "";
@@ -25,9 +29,21 @@ export default function MacroTrend({ days }: { days: Point[] }) {
         },
       },
       series: macros.map(([key, name]) => ({
-        type: "line", name, connectNulls: false, symbolSize: 4,
-        data: days.map(p => p.v[key] ?? null),
+        type: "line",
+        name,
+        connectNulls: false,
+        symbolSize: 4,
+        data: days.map((p) => p.v[key] ?? null),
       })),
-    }} />
-  </>;
-}
+    }),
+    [days, zoom],
+  );
+  return (
+    <>
+      <h3>每日三大营养素摄入趋势</h3>
+      <EChartBox label="每日三大营养素摄入趋势" option={option} />
+    </>
+  );
+});
+
+export default MacroTrend;

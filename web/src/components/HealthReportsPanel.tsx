@@ -6,6 +6,7 @@ import type { HealthReportRecord, ReportType } from "../types/reports";
 import { formatShortCnDate } from "../utils/beijingDate";
 import { fetchLatestReports, fetchReportDetail } from "../utils/reportsApi";
 import LiquidSlider, { type LiquidSliderOption } from "./LiquidSlider";
+import { GlassCalendar } from "./glass/GlassCalendar";
 
 const REPORT_TYPE_OPTIONS: LiquidSliderOption<ReportType>[] = [
   { value: "daily", label: "日报" },
@@ -158,6 +159,7 @@ export default function HealthReportsPanel({
     setSelectedDate(next);
   }
 
+  const [calOpen, setCalOpen] = useState(false);
   const maxDate = reportType === "weekly" ? latestCompletedWeekEnd() : day(-1);
   const nextDisabled = shiftDate(selectedDate, reportType === "daily" ? 1 : 7) > maxDate;
 
@@ -193,22 +195,17 @@ export default function HealthReportsPanel({
           <ChevronLeft />
         </button>
 
-        <div className="vv-date-center">
+        <button
+          type="button"
+          className="vv-date-center vv-date-trigger"
+          aria-label="选择报告日期"
+          aria-haspopup="dialog"
+          aria-expanded={calOpen}
+          onClick={() => setCalOpen(true)}
+        >
           <span className="vv-date-text">{formatWindowLabel(reportType, selectedDate, activeReport)}</span>
           <CalendarDays className="vv-date-cal-ico" aria-hidden="true" />
-          <input
-            type="date"
-            className="vv-date-input"
-            aria-label="选择报告日期"
-            value={selectedDate}
-            max={maxDate}
-            onChange={(e) => {
-              if (e.target.value) {
-                setSelectedDate(clampDateForType(reportType, e.target.value));
-              }
-            }}
-          />
-        </div>
+        </button>
 
         <button
           type="button"
@@ -220,6 +217,15 @@ export default function HealthReportsPanel({
           <ChevronRight />
         </button>
       </div>
+
+      <GlassCalendar
+        open={calOpen}
+        value={selectedDate}
+        maxDate={maxDate}
+        title="选择报告日期"
+        onConfirm={(next) => setSelectedDate(clampDateForType(reportType, next))}
+        onClose={() => setCalOpen(false)}
+      />
 
       {error && (
         <div className="vv-notice" role="alert">

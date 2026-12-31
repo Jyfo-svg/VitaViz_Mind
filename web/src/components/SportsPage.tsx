@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { Bike, ChevronDown, ChevronUp, Dumbbell, Footprints } from "lucide-react";
 import type { EChartsOption } from "echarts";
 import { normalizeWorkoutType, type Daily } from "../types/health";
@@ -16,6 +16,8 @@ import { workoutDays } from "../utils/workouts";
 import { EChartBox, grid, xAxis, yAxis } from "./EChartBox";
 import DashboardSelect from "./DashboardSelect";
 import LiquidSlider, { type LiquidSliderOption } from "./LiquidSlider";
+import { useGlassGrade } from "./glass/grade";
+import { LinkedViewport, usePageLink } from "./glass/pageLink";
 import UnifiedDateBar from "./UnifiedDateBar";
 
 export type SportTab = "cycling" | "fitness" | "running";
@@ -49,7 +51,7 @@ interface SportsPageProps {
   rideError: boolean;
 }
 
-export default function SportsPage({
+const SportsPage = memo(function SportsPage({
   tab,
   onChangeTab,
   filters,
@@ -60,11 +62,21 @@ export default function SportsPage({
   rides,
   rideError,
 }: SportsPageProps) {
-  const activeFilter = filters[tab];
-  const [start, end] = useMemo(
-    () => periodBounds(activeFilter, minDate, maxDate),
-    [activeFilter, minDate, maxDate],
-  );
+  const visitedRef = useRef<Set<SportTab>>(new Set([tab]));
+  visitedRef.current.add(tab);
+  const visited = visitedRef.current;
+
+  const onCyclingFilter = useCallback((next: PeriodFilter) => onChangeFilter("cycling", next), [onChangeFilter]);
+  const onFitnessFilter = useCallback((next: PeriodFilter) => onChangeFilter("fitness", next), [onChangeFilter]);
+  const onRunningFilter = useCallback((next: PeriodFilter) => onChangeFilter("running", next), [onChangeFilter]);
+
+  const cyclingBounds = useMemo(() => periodBounds(filters.cycling, minDate, maxDate), [filters.cycling, minDate, maxDate]);
+  const fitnessBounds = useMemo(() => periodBounds(filters.fitness, minDate, maxDate), [filters.fitness, minDate, maxDate]);
+  const runningBounds = useMemo(() => periodBounds(filters.running, minDate, maxDate), [filters.running, minDate, maxDate]);
+
+  const glassGrade = useGlassGrade();
+  const sportIdx = Math.max(0, SPORT_OPTIONS.findIndex((o) => o.value === tab));
+  const sportLink = usePageLink(SPORT_OPTIONS, sportIdx, glassGrade > 0);
 
   return (
     <>
@@ -74,47 +86,72 @@ export default function SportsPage({
         options={SPORT_OPTIONS}
         value={tab}
         onChange={onChangeTab}
+        link={sportLink}
+        grade={glassGrade}
       />
 
-      <UnifiedDateBar
-        filter={activeFilter}
-        minDate={minDate}
-        maxDate={maxDate}
-        onChange={(next) => onChangeFilter(tab, next)}
-        ariaPrefix={SPORT_OPTIONS.find((o) => o.value === tab)?.label ?? "运动"}
-      />
+      <LinkedViewport link={sportLink} mode="panel" ariaLabel="运动专项面板视口">
+        {visited.has("cycling") && (
+          <div className={`vv-keep-pane ${tab === "cycling" ? "is-active" : "is-hidden"}`}>
+            <UnifiedDateBar
+              filter={filters.cycling}
+              minDate={minDate}
+              maxDate={maxDate}
+              onChange={onCyclingFilter}
+              ariaPrefix="骑行"
+            />
+            <CyclingSubView
+              rides={rides}
+              start={cyclingBounds[0]}
+              end={cyclingBounds[1]}
+              rideError={rideError}
+            />
+          </div>
+        )}
 
-      {tab === "cycling" && (
-        <CyclingSubView
-          rides={rides}
-          start={start}
-          end={end}
-          rideError={rideError}
-        />
-      )}
+        {visited.has("fitness") && (
+          <div className={`vv-keep-pane ${tab === "fitness" ? "is-active" : "is-hidden"}`}>
+            <UnifiedDateBar
+              filter={filters.fitness}
+              minDate={minDate}
+              maxDate={maxDate}
+              onChange={onFitnessFilter}
+              ariaPrefix="健身"
+            />
+            <SessionWorkoutSubView
+              mode="fitness"
+              rows={rows}
+              rides={rides}
+              start={fitnessBounds[0]}
+              end={fitnessBounds[1]}
+            />
+          </div>
+        )}
 
-      {tab === "fitness" && (
-        <SessionWorkoutSubView
-          mode="fitness"
-          rows={rows}
-          rides={rides}
-          start={start}
-          end={end}
-        />
-      )}
-
-      {tab === "running" && (
-        <SessionWorkoutSubView
-          mode="running"
-          rows={rows}
-          rides={rides}
-          start={start}
-          end={end}
-        />
-      )}
+        {visited.has("running") && (
+          <div className={`vv-keep-pane ${tab === "running" ? "is-active" : "is-hidden"}`}>
+            <UnifiedDateBar
+              filter={filters.running}
+              minDate={minDate}
+              maxDate={maxDate}
+              onChange={onRunningFilter}
+              ariaPrefix="跑步"
+            />
+            <SessionWorkoutSubView
+              mode="running"
+              rows={rows}
+              rides={rides}
+              start={runningBounds[0]}
+              end={runningBounds[1]}
+            />
+          </div>
+        )}
+      </LinkedViewport>
     </>
   );
-}
+});
+
+export default SportsPage;
 
 /* ---------------- Cycling Sub-View (iGPSPORT Primary, No HC Double Count) ---------------- */
 
@@ -126,7 +163,7 @@ function rideSourceLabel(rides: Ride[]): string {
   return "Strava";
 }
 
-function CyclingSubView({
+const CyclingSubView = memo(function CyclingSubView({
   rides,
   start,
   end,
@@ -411,11 +448,11 @@ function CyclingSubView({
       </div>
     </>
   );
-}
+});
 
 /* ---------------- Fitness (Strength) & Running Migrated Records ---------------- */
 
-function SessionWorkoutSubView({
+const SessionWorkoutSubView = memo(function SessionWorkoutSubView({
   mode,
   rows,
   rides,
@@ -586,4 +623,4 @@ function SessionWorkoutSubView({
       )}
     </>
   );
-}
+});

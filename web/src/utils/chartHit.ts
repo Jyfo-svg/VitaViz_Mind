@@ -152,3 +152,42 @@ export function hitPieRing(
   const maxR = radiusBase * geometry.outerRadiusPct;
   return hitPieSlice(x - cx, y - cy, minR, maxR, slices);
 }
+
+/**
+ * Stable signature of pie slice names and values so selection clears cleanly
+ * whenever period, metric, mode, or underlying data changes.
+ */
+export function pieDataSignature(option: EChartsOption): string {
+  const seriesList = Array.isArray(option.series)
+    ? option.series
+    : option.series
+      ? [option.series]
+      : [];
+  const pie = seriesList.find((s) => s?.type === "pie");
+  if (!pie || !Array.isArray(pie.data)) return "";
+  return pie.data
+    .map((d, i) => {
+      if (typeof d === "number") return `${i}:${d}`;
+      if (d && typeof d === "object") {
+        const obj = d as { name?: unknown; value?: unknown };
+        const val = typeof obj.value === "number" ? obj.value : Number(obj.value ?? 0);
+        return `${String(obj.name ?? i)}:${Number.isFinite(val) ? val : 0}`;
+      }
+      return `${i}:0`;
+    })
+    .join("|");
+}
+
+/**
+ * Toggle rule for click-to-select donut interaction:
+ * - Tapping an unselected slice selects it.
+ * - Tapping the currently selected slice deselects it.
+ * - Tapping whitespace (null) deselects any current selection.
+ */
+export function nextPieSelection(
+  current: number | null,
+  tapped: number | null,
+): number | null {
+  if (tapped == null) return null;
+  return current === tapped ? null : tapped;
+}

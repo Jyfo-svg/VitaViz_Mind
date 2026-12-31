@@ -520,22 +520,8 @@ function DietDetailBody({
   const paired = nutList.filter(
     (x) => x.nut.values.intake_kcal != null && x.nut.values.total_kcal != null,
   );
-  const pairedIntakeAvg = meanValid(paired.map((x) => x.nut.values.intake_kcal));
-  const pairedTotalAvg = meanValid(paired.map((x) => x.nut.values.total_kcal));
   const balanceAvg = meanValid(
     paired.map((x) => x.nut.values.balance_kcal),
-  );
-  const balanceSum = sumValid(
-    paired.map((x) => x.nut.values.balance_kcal),
-  );
-
-  const hasEstimatedEnergy = paired.some(
-    (x) =>
-      x.row.field_meta?.total_kcal?.estimated ||
-      x.row.hc_meta?.energyStatus === "estimated",
-  );
-  const hasProvisionalEnergy = paired.some(
-    (x) => x.row.field_meta?.total_kcal?.quality === "partial",
   );
 
   const proteinAvg = average(points, "protein_g");
@@ -639,15 +625,6 @@ function DietDetailBody({
             </div>
             <span className="vv-pill-tag">{balanceStateText}</span>
           </div>
-
-          <p className="vv-sub" style={{ marginTop: 6 }}>
-            {balanceAvg != null
-              ? `摄入 ${num(pairedIntakeAvg, 0)} − ${energy?.state==="live"?"累计":""}消耗 ${num(pairedTotalAvg, 0)} kcal` +
-                (!isSingleDay ? ` · 共 ${paired.length} 天双项有效（累计 ${formatSignedInt(balanceSum)} kcal）` : "") +
-                (hasProvisionalEnergy ? " · 含未闭日暂定" : "") +
-                (hasEstimatedEnergy ? " · 含模型估算" : "")
-              : "摄入或消耗数据不完整。"}
-          </p>
         </div>
       </section>
 
@@ -728,9 +705,6 @@ function ActivityDetailBody({
     return has ? sum : null;
   }, [mergedWorkouts]);
 
-  const estDays = rows.filter(
-    (d) => d.field_meta?.total_kcal?.estimated || d.hc_meta?.energyStatus === "estimated",
-  ).length;
   const rejectedDays = rows.filter(
     (d) => d.hc_meta?.hasHcData && flatten(d).v.total_kcal == null,
   ).length;
@@ -786,7 +760,6 @@ function ActivityDetailBody({
       <section className="vv-card">
         <div className="vv-card-head">
           <span className="vv-sub">{energy?.state==="pending"?"暂估总消耗":energy?.accruing?"截至当前累计总消耗":scopeLabel+"全天消耗"}</span>
-          {estDays > 0 && <span className="vv-pill-tag is-est">含模型估算 {estDays} 日</span>}
         </div>
         <div className="vv-num-hero">
           {totalKcalAvg != null ? num(totalKcalAvg, 0) : "—"}{" "}

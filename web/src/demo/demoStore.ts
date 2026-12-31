@@ -1530,6 +1530,8 @@ export async function demoFetchReportRuns(): Promise<{ success: true; runs: Repo
 
 /* -------------------- Public Demo API: Local Mock AI Chat -------------------- */
 
+const demoLastTopicByConv = new Map<string, "sleep" | "diet" | "sport" | "heart" | "overview">();
+
 export async function demoFetchAiHealth(): Promise<AiHealthResponse> {
   return {
     success: true,
@@ -1656,8 +1658,23 @@ export async function demoSendAiChat(params: {
 
   let answer: string;
   let toolCalls: AiToolCallSummary[];
+  const convId = params.conversationId || `demo-conv-${Date.now()}`;
+  const isFollowUp = /^(?:可以|好的?|继续|看看|行|嗯|是的?|详细说一下|展开说说|再看看|那昨天呢|昨天呢|上周呢)[。！？!\s]*$/.test(q);
+  const lastTopic = demoLastTopicByConv.get(convId);
+  const effectiveTopic = /睡|熬夜|作息|深睡|失眠|早起/.test(q)
+    ? "sleep"
+    : /饮食|吃|热量|蛋白|碳水|减脂|营养|卡路里/.test(q)
+      ? "diet"
+      : /骑行|跑步|健身|运动|训练|力量|配速|功率/.test(q)
+        ? "sport"
+        : /心率|血氧|恢复|疲劳/.test(q)
+          ? "heart"
+          : isFollowUp && lastTopic
+            ? lastTopic
+            : "overview";
+  demoLastTopicByConv.set(convId, effectiveTopic);
 
-  if (/睡|熬夜|作息|深睡|失眠|早起/.test(q)) {
+  if (effectiveTopic === "sleep") {
     answer = [
       `### 近 7 天睡眠复盘（合成数据 · 模板分析）`,
       ``,
@@ -1685,7 +1702,7 @@ export async function demoSendAiChat(params: {
         metadata: { sampleCount: last7.length, missingCount: 0, coverageRate: 1, missingRate: 0, source: ["daily_history"], method: "demo_local_sqlite", schemaVersion: "demo/1" },
       },
     ];
-  } else if (/饮食|吃|热量|蛋白|碳水|减脂|营养|卡路里/.test(q)) {
+  } else if (effectiveTopic === "diet") {
     const todayIntake = latestRow?.daily_diet?.intake_kcal;
     const todayProtein = round1(latestRow?.daily_diet?.protein_g ?? avgProtein);
     const diff = meanNums(pairedEnergy.map(r=>nutrition(r).values.balance_kcal));
@@ -1716,7 +1733,7 @@ export async function demoSendAiChat(params: {
         metadata: { sampleCount: last7.length, missingCount: 0, coverageRate: 1, missingRate: 0, source: ["manual"], method: "demo_local_sqlite", schemaVersion: "demo/1" },
       },
     ];
-  } else if (/骑行|跑步|健身|运动|训练|力量|配速|功率/.test(q)) {
+  } else if (effectiveTopic === "sport") {
     answer = [
       `### 近 30 天专项运动负荷回顾`,
       ``,
@@ -1741,7 +1758,7 @@ export async function demoSendAiChat(params: {
         metadata: { sampleCount: rides30.length + gymSessions30.length + runSessions30.length, missingCount: 0, coverageRate: 1, missingRate: 0, source: ["strava", "manual"], method: "demo_local_sqlite", schemaVersion: "demo/1" },
       },
     ];
-  } else if (/心率|血氧|恢复|疲劳/.test(q)) {
+  } else if (effectiveTopic === "heart") {
     answer = [
       `### 心肺指标与恢复状态评估`,
       ``,
@@ -1801,7 +1818,7 @@ export async function demoSendAiChat(params: {
 
   return {
     success: true,
-    conversationId: params.conversationId || `demo-conv-${Date.now()}`,
+    conversationId: convId,
     answer,
     model: "demo-local-assistant",
     toolCalls,

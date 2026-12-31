@@ -39,6 +39,7 @@ web/android-assets/
 *.jpeg
 *.png
 !docs/screens/*.png
+!docs/demo-screens/*.png
 public/
 reports/
 data/

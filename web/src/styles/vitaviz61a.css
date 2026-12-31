@@ -38,6 +38,29 @@
   --vv-shadow-dock: 0 8px 28px rgba(24, 45, 49, 0.11);
   --vv-shadow-thumb: 0 2px 8px rgba(23, 55, 49, 0.12);
 
+  /* VitaViz 7.0 Neutral Colorless Liquid Glass System (2.5px blur baseline from 7.0A.2) */
+  --vv-glass-blur: blur(2.5px) saturate(1.04);
+  --vv-glass-bar: rgba(249, 252, 255, 0.30);
+  --vv-glass-bar-sheet: rgba(255, 255, 255, 0.44);
+  --vv-glass-edge: rgba(255, 255, 255, 0.90);
+  --vv-glass-rim: rgba(37, 52, 67, 0.22);
+  --vv-glass-lens: rgba(255, 255, 255, 0.22);
+  --vv-glass-dock-lens: rgba(255, 255, 255, 0.14);
+  --vv-glass-reflection: rgba(255, 255, 255, 0.98);
+  --vv-glass-shade: rgba(25, 38, 58, 0.19);
+  --vv-glass-fg: #142e32;
+  --vv-glass-fg-muted: rgba(20, 46, 50, 0.62);
+  --vv-glass-halo: rgba(255, 255, 255, 0.94);
+  --vv-slider-rail: #edf1f4;
+  --vv-bubble-sheen: linear-gradient(145deg, var(--vv-glass-edge) 0%, transparent 26% 76%, var(--vv-glass-edge));
+  --vv-bubble-sheen-opacity: 0.66;
+  --vv-bubble-shadow: 0 0 0 1px var(--vv-glass-rim), inset 0 1.5px 1px var(--vv-glass-edge), inset 0 -1px 1px var(--vv-glass-rim), inset 1px 0 3px var(--vv-glass-edge), 0 3px 7px -2px var(--vv-glass-shade);
+  --vv-bubble-lift-shadow: 0 6px 14px -3px var(--vv-glass-shade), 0 2px 6px -1px var(--vv-glass-shade), inset 0 0 0 1.25px var(--vv-glass-reflection), inset 1px 1.5px 3px var(--vv-glass-edge), inset -1.5px -2px 3px var(--vv-glass-rim);
+  --vv-bubble-shine: radial-gradient(ellipse 53% 15% at 36% 3%, var(--vv-glass-reflection), transparent), radial-gradient(ellipse 38% 12% at 75% 97%, var(--vv-glass-edge), transparent);
+  --vv-preview-badge-bg: rgba(255, 255, 255, 0.86);
+  --vv-preview-badge-border: rgba(37, 52, 67, 0.16);
+  --vv-preview-badge-shadow: 0 10px 28px -10px rgba(24, 45, 49, 0.16);
+
   /* Align legacy variables so modals/ECharts match 6.1A seamlessly */
   --canvas: var(--vv-bg);
   --surface: var(--vv-surface);
@@ -80,6 +103,28 @@
   --vv-shadow-dock: 0 8px 28px rgba(0, 0, 0, 0.36);
   --vv-shadow-thumb: 0 2px 10px rgba(0, 0, 0, 0.32);
 
+  /* VitaViz 7.0 Dark Neutral Transparent Glass (7.0A.2 micro-edge, zero diagonal haze) */
+  --vv-glass-bar: rgba(7, 14, 21, 0.34);
+  --vv-glass-bar-sheet: rgba(16, 24, 30, 0.46);
+  --vv-glass-edge: rgba(232, 244, 255, 0.22);
+  --vv-glass-rim: rgba(196, 214, 230, 0.19);
+  --vv-glass-lens: rgba(255, 255, 255, 0.028);
+  --vv-glass-dock-lens: rgba(255, 255, 255, 0.028);
+  --vv-glass-reflection: rgba(240, 248, 255, 0.32);
+  --vv-glass-shade: rgba(0, 4, 13, 0.50);
+  --vv-glass-fg: #f0f9f9;
+  --vv-glass-fg-muted: rgba(232, 241, 240, 0.66);
+  --vv-glass-halo: rgba(2, 10, 18, 0.96);
+  --vv-slider-rail: #141c23;
+  --vv-bubble-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, transparent 16%, transparent 88%, rgba(255, 255, 255, 0.035) 100%);
+  --vv-bubble-sheen-opacity: 0.55;
+  --vv-bubble-shadow: 0 0 0 1px rgba(214, 228, 242, 0.20), inset 0 1px 0.75px rgba(245, 251, 255, 0.26), inset 0 -0.75px 0.75px rgba(196, 214, 230, 0.13), 0 3px 8px -2px rgba(0, 4, 13, 0.46);
+  --vv-bubble-lift-shadow: 0 5px 15px -3px rgba(0, 4, 13, 0.54), 0 2px 6px -1px rgba(0, 4, 13, 0.38), inset 0 0 0 1px rgba(232, 244, 255, 0.26), inset 0 1.25px 1px rgba(255, 255, 255, 0.34), inset 0 -1px 1px rgba(196, 214, 230, 0.15);
+  --vv-bubble-shine: radial-gradient(ellipse 46% 6% at 50% 1%, rgba(245, 251, 255, 0.38), transparent), radial-gradient(ellipse 34% 5% at 50% 99%, rgba(214, 232, 248, 0.18), transparent);
+  --vv-preview-badge-bg: rgba(24, 34, 40, 0.84);
+  --vv-preview-badge-border: rgba(202, 218, 234, 0.22);
+  --vv-preview-badge-shadow: 0 12px 30px -10px rgba(0, 4, 13, 0.55);
+
   --canvas: var(--vv-bg);
   --surface: var(--vv-surface);
   --soft: var(--vv-surface-soft);
@@ -114,7 +159,10 @@ body,
 }
 
 .vv-topbar {
-  flex: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 20;
   display: flex;
   align-items: center;
@@ -122,9 +170,12 @@ body,
   gap: 10px;
   min-height: 56px;
   padding: calc(8px + var(--vv-safe-top, env(safe-area-inset-top, 0px))) 18px 8px;
-  background: color-mix(in srgb, var(--vv-bg) 92%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  color: var(--vv-glass-fg);
+  background: var(--vv-glass-bar);
+  border-bottom: 1px solid var(--vv-glass-rim);
+  box-shadow: inset 0 -1px 0 var(--vv-glass-edge), 0 6px 20px -10px var(--vv-glass-shade);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
 }
 
 .vv-brand-title {
@@ -133,7 +184,8 @@ body,
   letter-spacing: -0.9px;
   line-height: 1.1;
   margin: 0;
-  color: var(--vv-ink);
+  color: var(--vv-glass-fg);
+  text-shadow: 0 0 2px var(--vv-glass-halo), 0 1px 4px var(--vv-glass-halo);
   flex: 1;
 }
 
@@ -147,6 +199,8 @@ body,
   font-weight: 650;
   letter-spacing: -0.3px;
   margin: 0;
+  color: var(--vv-glass-fg);
+  text-shadow: 0 0 2px var(--vv-glass-halo), 0 1px 4px var(--vv-glass-halo);
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -175,6 +229,13 @@ body,
   transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
+.vv-topbar .vv-ico-btn {
+  background: var(--vv-glass-lens);
+  border: 1px solid var(--vv-glass-rim);
+  color: var(--vv-glass-fg);
+  box-shadow: inset 0 1px 0 var(--vv-glass-edge), 0 2px 8px -2px var(--vv-glass-shade);
+}
+
 .vv-ico-btn:active {
   transform: scale(0.95);
 }
@@ -185,9 +246,10 @@ body,
 }
 
 .vv-ico-btn.is-active {
-  color: var(--vv-brand);
-  border-color: var(--vv-brand);
-  background: var(--vv-brand-soft);
+  color: var(--vv-glass-fg);
+  border-color: var(--vv-glass-rim);
+  background: var(--vv-glass-lens);
+  box-shadow: inset 0 0 0 1px var(--vv-glass-edge), 0 3px 10px -2px var(--vv-glass-shade);
 }
 
 .vv-ico-btn.is-sync-dot {
@@ -207,9 +269,10 @@ body,
 }
 
 .vv-main {
-  flex: 1;
-  min-height: 0;
-  padding: 4px 18px calc(96px + var(--vv-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: calc(68px + var(--vv-safe-top, env(safe-area-inset-top, 0px))) 18px calc(108px + var(--vv-safe-bottom, env(safe-area-inset-bottom, 0px)));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -236,19 +299,19 @@ body,
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 0;
-  width: min(100%, 540px);
+  bottom: calc(14px + var(--vv-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  width: min(85.5vw, 466px);
   z-index: 30;
-  padding: 6px 14px calc(10px + var(--vv-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  padding: 0;
   pointer-events: none;
-  background: linear-gradient(to top, var(--vv-bg) 56%, transparent);
+  background: transparent;
 }
 
 .vv-dock-shell > * {
   pointer-events: auto;
 }
 
-/* ---------------- Unified Liquid Sliding Selector ---------------- */
+/* ---------------- Unified Neutral Liquid Glass Sliding Selector (7.0A.2 Baseline) ---------------- */
 
 .vv-slider-wrap {
   position: relative;
@@ -260,37 +323,79 @@ body,
   display: grid;
   grid-template-columns: repeat(var(--vv-n, 2), minmax(0, 1fr));
   padding: 4px;
-  border-radius: var(--vv-radius-pill);
-  background: var(--vv-glass);
-  border: 1px solid var(--vv-line);
-  box-shadow: inset 0 1px 0 var(--vv-glass-highlight);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border-radius: 32px;
+  background: var(--vv-slider-rail);
+  border: none;
+  box-shadow: inset 0 1px 3px rgba(11, 19, 32, 0.08), inset 0 0 0 1px var(--vv-line);
   isolation: isolate;
+  overflow: visible;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.vv-slider-thumb {
+.vv-slider-bubble,
+.vv-slider-shine {
   position: absolute;
+  pointer-events: none;
+}
+
+.vv-slider-bubble {
   z-index: 0;
   left: 4px;
   top: 4px;
   bottom: 4px;
   width: calc((100% - 8px) / var(--vv-n, 2));
-  transform: translateX(calc(var(--vv-at, 0) * 100%));
-  border-radius: calc(var(--vv-radius-pill) - 4px);
-  background: var(--vv-surface);
-  box-shadow: var(--vv-shadow-thumb);
-  transition: transform 270ms cubic-bezier(0.2, 1.16, 0.3, 1);
+  border-radius: 64px;
+  transform-origin: 50% 50%;
+  background: var(--vv-glass-lens);
+  box-shadow: var(--vv-bubble-shadow);
+}
+
+.vv-slider-bubble::before,
+.vv-slider-bubble::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   pointer-events: none;
+}
+
+.vv-slider-track:not([data-state="idle"]) .vv-slider-bubble {
   will-change: transform;
 }
 
-.vv-slider-track.is-dragging .vv-slider-thumb {
-  transition: none;
-  box-shadow: 0 4px 14px rgba(23, 55, 49, 0.2);
+.vv-slider-bubble::before {
+  background: var(--vv-bubble-sheen);
+  opacity: var(--vv-bubble-sheen-opacity);
+}
+
+.vv-slider-bubble::after {
+  opacity: 0;
+  box-shadow: var(--vv-bubble-lift-shadow);
+  transition: opacity 120ms ease-out;
+}
+
+.vv-slider-wrap:not([data-grade="0"]) .vv-slider-track:is([data-state="pressed"], [data-state="dragging"], [data-state="released"], [data-state="clicking"]) > .vv-slider-bubble::after {
+  opacity: 1;
+}
+
+.vv-slider-shine {
+  inset: 1px 10%;
+  border-radius: inherit;
+  opacity: 0;
+  background: var(--vv-bubble-shine);
+}
+
+.vv-slider-wrap[data-grade="0"] .vv-slider-bubble {
+  background: var(--vv-surface);
+  box-shadow: 0 0 0 1px var(--vv-line), var(--vv-shadow-thumb);
+}
+
+.vv-slider-wrap[data-grade="0"] .vv-slider-bubble::before,
+.vv-slider-wrap[data-grade="0"] .vv-slider-bubble::after,
+.vv-slider-wrap[data-grade="0"] .vv-slider-shine {
+  opacity: 0;
 }
 
 .vv-slider-btn {
@@ -298,19 +403,19 @@ body,
   z-index: 1;
   border: 0;
   background: transparent;
-  padding: 0 4px;
-  min-height: 36px;
+  padding: 0 6px;
+  min-height: 40px;
   min-width: 0;
-  border-radius: calc(var(--vv-radius-pill) - 4px);
-  color: var(--vv-muted);
+  border-radius: 64px;
+  color: var(--vv-glass-fg-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 520;
   white-space: nowrap;
-  transition: color 180ms ease;
+  transition: none;
 }
 
 .vv-slider-btn:hover {
@@ -320,51 +425,94 @@ body,
 
 .vv-slider-btn[aria-selected="true"],
 .vv-slider-btn.is-lit {
-  color: var(--vv-brand);
-  font-weight: 650;
+  color: var(--vv-glass-fg);
+  font-weight: 700;
+}
+
+.vv-slider-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.vv-slider-text svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
 }
 
 .vv-slider-ico {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: inherit;
 }
 
 .vv-slider-ico svg {
   width: 20px;
   height: 20px;
   stroke-width: 1.85;
+  overflow: visible;
 }
 
-/* Compact slider (e.g. 日报 / 周报 inside report card) */
+.vv-slider-btn.is-lit .vv-slider-ico svg,
+.vv-slider-btn[aria-selected="true"] .vv-slider-ico svg {
+  stroke-width: 2.15;
+}
+
+.vv-slider-ico .vv-refracted,
+.vv-slider-ico .vv-crossing > :not(.vv-refracted) {
+  display: none;
+}
+
+.vv-slider-ico .vv-crossing > .vv-refracted {
+  display: inline;
+}
+
+/* Compact slider (e.g. 日报 / 周报, MultiMetricExplorer, Cycling) */
 .vv-slider-compact .vv-slider-btn {
-  min-height: 34px;
+  min-height: 36px;
   font-size: 12px;
 }
 
-/* Bottom Dock variant */
-.vv-slider-dock .vv-slider-track {
-  background: var(--vv-glass-dock);
-  box-shadow: var(--vv-shadow-dock), inset 0 1px 0 var(--vv-glass-highlight);
-  border-radius: 30px;
-  padding: 5px;
+.vv-sliding-selector {
+  display: inline-block;
+  min-width: 112px;
 }
 
-.vv-slider-dock .vv-slider-thumb {
-  left: 5px;
-  top: 5px;
-  bottom: 5px;
-  width: calc((100% - 10px) / var(--vv-n, 4));
-  border-radius: 25px;
-  background: var(--vv-brand-soft);
-  box-shadow: none;
+/* Bottom Dock variant (2.5px neutral transparent floating glass capsule) */
+.vv-slider-dock .vv-slider-track {
+  border-radius: 40px;
+  padding: 4px;
+  background: var(--vv-glass-bar);
+  box-shadow: inset 0 1px 1px var(--vv-glass-edge), inset 0 -1px 1px var(--vv-glass-rim), 0 0 0 1px var(--vv-glass-rim), 0 6px 20px -6px var(--vv-glass-shade);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
+}
+
+.vv-slider-dock .vv-slider-bubble {
+  background: var(--vv-glass-dock-lens);
 }
 
 .vv-slider-dock .vv-slider-btn {
-  min-height: 50px;
+  min-height: 60px;
   flex-direction: column;
-  gap: 3px;
-  font-size: 11px;
+  gap: 2px;
+  font-size: 11.5px;
+  color: var(--vv-glass-fg-muted);
+  text-shadow: 0 0 2px var(--vv-glass-halo), 0 1px 3px var(--vv-glass-halo), 0 -1px 4px var(--vv-glass-halo);
+}
+
+.vv-slider-dock .vv-slider-btn[aria-selected="true"],
+.vv-slider-dock .vv-slider-btn.is-lit {
+  color: var(--vv-glass-fg);
+  font-weight: 720;
+}
+
+.vv-slider-dock .vv-slider-ico {
+  background: radial-gradient(ellipse closest-side, var(--vv-glass-halo), transparent);
+  border-radius: 50%;
 }
 
 .vv-slider-dock .vv-slider-ico svg {
@@ -374,12 +522,137 @@ body,
 
 /* Icon-only variant (Trends 5-item & Sports 3-item) + dedicated 28px tooltip slot */
 .vv-slider-icon-only .vv-slider-btn {
-  min-height: 44px;
+  min-height: 46px;
 }
 
 .vv-slider-icon-only .vv-slider-ico svg {
   width: 21px;
   height: 21px;
+}
+
+/* G0 safe fallback for all glass surfaces */
+:root[data-glass-level="0"] .vv-topbar,
+:root[data-glass-level="0"] .vv-slider-dock .vv-slider-track,
+:root[data-glass-level="0"] .diet-sheet-pinned {
+  background: var(--vv-surface-soft);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ---------------- Shared Page & Panel Linkage Stage ---------------- */
+
+.vv-link-stage {
+  position: relative;
+  overflow: hidden;
+  contain: layout style;
+}
+
+.vv-link-page {
+  position: absolute;
+  inset: 0;
+}
+
+.vv-link-panel {
+  flex: none;
+  border-radius: 20px;
+  min-height: 180px;
+  overflow: visible;
+}
+
+.vv-link-panel[data-link-phase="dragging"],
+.vv-link-panel[data-link-phase="released"],
+.vv-link-panel[data-link-phase="returning"] {
+  overflow: hidden;
+}
+
+.vv-link-panel > .vv-link-preview {
+  align-items: start;
+  justify-items: center;
+  padding-top: 112px;
+}
+
+.vv-link-panel > .vv-link-preview > .vv-link-preview-item {
+  top: 112px;
+}
+
+.vv-link-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transform-origin: 50% 42%;
+}
+
+.vv-link-page > .vv-link-content {
+  display: block;
+  position: relative;
+}
+
+.vv-link-stage[data-link-phase="clicking"] > .vv-link-content {
+  will-change: opacity;
+}
+
+.vv-link-stage[data-link-phase="dragging"] > .vv-link-content,
+.vv-link-stage[data-link-phase="released"] > .vv-link-content,
+.vv-link-stage[data-link-phase="returning"] > .vv-link-content,
+.vv-link-stage[data-linking="true"] > .vv-link-preview > .vv-link-preview-item {
+  will-change: transform, opacity;
+}
+
+.vv-link-preview {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  z-index: 6;
+}
+
+.vv-link-preview-item {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--vv-glass-fg);
+}
+
+.vv-link-preview-glyph {
+  width: 84px;
+  height: 84px;
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  background: var(--vv-preview-badge-bg);
+  border: 1px solid var(--vv-preview-badge-border);
+  box-shadow: var(--vv-preview-badge-shadow);
+  color: var(--vv-glass-fg);
+}
+
+.vv-link-preview-glyph svg {
+  width: 38px;
+  height: 38px;
+  stroke-width: 1.75;
+}
+
+.vv-link-panel .vv-link-preview-glyph {
+  width: 68px;
+  height: 68px;
+  border-radius: 22px;
+}
+
+.vv-link-panel .vv-link-preview-glyph svg {
+  width: 30px;
+  height: 30px;
+}
+
+.vv-link-preview-title {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.2px;
+  color: var(--vv-muted);
 }
 
 .vv-selector-slot {
@@ -617,15 +890,19 @@ body,
 /* ---------------- Overview: Report Card & 2x2 Daily Grid ---------------- */
 
 /* Fixed 3-line summary height so loading/empty/provisional/generated/daily-weekly switches NEVER squeeze the 4 cards below */
-.vv-brief { padding: 12px 16px 8px; cursor:pointer; }
+.vv-brief { padding: 10px 16px 6px; cursor:pointer; }
 .vv-brief .vv-card-head { margin: 0; flex-wrap:wrap; }
 .vv-report-summary {
-  margin: 6px 0 0;
-  font-size: .95rem;
+  margin: 5px 0 0;
+  font-size: 0.9rem;
   font-weight: 550;
-  line-height: 1.5;
+  line-height: 1.44;
   color: var(--vv-ink);
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .vv-report-summary.is-empty {
@@ -770,7 +1047,8 @@ body,
   overflow-wrap:anywhere;
 }
 .vv-tile-sub .vv-full { width:100%; }
-.vv-tile .vv-num-big { font-size: 1.55rem; line-height:1.2; white-space:normal; overflow-wrap:anywhere; }
+.vv-tile .vv-num-big { font-size: clamp(1.3rem, 6.2vw, 1.55rem); line-height:1.2; white-space:nowrap; overflow-wrap:normal; }
+.vv-tile .vv-num-big small { font-size: 12px; font-weight: 500; color: var(--vv-muted); letter-spacing: 0; }
 .vv-tile { padding:12px; min-width:0; gap:6px; overflow:visible; }
 .vv-brief .vv-link-more { flex:none; }
 .vv-brief .vv-report-foot { flex-wrap:wrap; }
@@ -941,8 +1219,8 @@ body,
 .vv-balance-box {
   border-radius: 16px;
   background: var(--vv-diet-bg);
-  padding: 14px;
-  margin-top: 12px;
+  padding: 12px 14px;
+  margin-top: 10px;
 }
 
 .vv-balance-box .vv-num-big {
@@ -1129,9 +1407,16 @@ dialog[open] {
 }
 
 .diet-sheet-pinned {
-  flex: none;
-  background: var(--vv-surface);
-  border-bottom: 1px solid var(--vv-line);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  background: var(--vv-glass-bar-sheet);
+  border-bottom: 1px solid var(--vv-glass-rim);
+  box-shadow: inset 0 -1px 0 var(--vv-glass-edge), 0 6px 18px -10px var(--vv-glass-shade);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
 }
 
 .diet-sheet-head {
@@ -1142,8 +1427,8 @@ dialog[open] {
 }
 
 .diet-meal-slider-bar {
-  padding: 2px 14px 12px;
-  background: var(--vv-surface);
+  padding: 2px 14px 10px;
+  background: transparent;
 }
 
 .diet-sheet-body {
@@ -1154,7 +1439,7 @@ dialog[open] {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   touch-action: pan-y;
-  padding: 12px 14px 20px;
+  padding: 120px 14px 20px;
   background: var(--vv-bg);
 }
 
@@ -1165,9 +1450,13 @@ dialog[open] {
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
+.diet-sheet.is-compact .diet-sheet-pinned {
+  position: relative;
+}
 .diet-sheet.is-compact .diet-sheet-body {
   overflow: visible;
   flex: none;
+  padding-top: 12px;
 }
 
 .diet-title-group {
@@ -1479,6 +1768,7 @@ dialog[open] {
 /* ---------------- AI Tab Visual Baseline & Phase 6.1B-Fix Single-Source IME ---------------- */
 
 .vv-primary-stage {
+  position: relative;
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -1547,26 +1837,27 @@ dialog[open] {
   pointer-events: none;
 }
 
-/* Single-source IME offset: no CSS padding transition fighting 120fps WindowInsetsAnimationCompat */
+/* Single-source IME offset + Borderless Floating Glass AI Chat (VitaViz 7.0.1) */
 .vv-ai-page {
-  flex: 1;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 10px max(calc(86px + var(--vv-safe-bottom, env(safe-area-inset-bottom, 0px))), calc(var(--vv-ime-offset, 0px) + 10px));
+  padding: 0;
+  background: transparent;
 }
 
 .vv-ai-surface {
   position: relative;
   flex: 1;
   min-height: 0;
-  background: var(--vv-surface);
-  border: 1px solid var(--vv-line);
-  border-radius: 26px;
-  padding: 12px 14px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--vv-shadow-card);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -1599,9 +1890,8 @@ dialog[open] {
 
 .vv-ai-log {
   overflow-anchor: none;
-  position: relative;
-  flex: 1;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -1610,7 +1900,7 @@ dialog[open] {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 6px 2px 12px;
+  padding: calc(70px + var(--vv-safe-top, env(safe-area-inset-top, 0px))) 16px max(calc(168px + var(--vv-safe-bottom, env(safe-area-inset-bottom, 0px))), calc(var(--vv-ime-offset, 0px) + 84px));
 }
 
 .vv-ai-turn {
@@ -1819,12 +2109,29 @@ dialog[open] {
   max-width: 85%;
   padding: 10px 14px;
   border-radius: 18px 18px 6px 18px;
-  background: var(--vv-brand-soft);
-  color: var(--vv-ink);
+  background: var(--vv-glass-bar);
+  border: 1px solid var(--vv-glass-rim);
+  box-shadow:
+    inset 0 1px 0 var(--vv-glass-edge),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.34),
+    0 6px 18px -10px var(--vv-glass-shade),
+    0 1px 3px rgba(15, 23, 42, 0.05);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
+  color: var(--vv-glass-fg);
   font-size: 14px;
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+:root[data-theme="dark"] .vv-ai-bubble-user {
+  background: rgba(36, 44, 48, 0.56);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 20px -12px rgba(0, 0, 0, 0.55);
+  color: var(--vv-ink);
 }
 
 .vv-ai-bubble-assistant {
@@ -1836,15 +2143,37 @@ dialog[open] {
   overflow-wrap: anywhere;
 }
 
+.vv-ai-composer-float {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: max(calc(90px + var(--vv-safe-bottom, env(safe-area-inset-bottom, 0px))), calc(var(--vv-ime-offset, 0px) + 10px));
+  z-index: 15;
+  pointer-events: none;
+}
+
+.vv-ai-composer-float > * {
+  pointer-events: auto;
+}
+
 .vv-ai-composer {
   flex: none;
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 8px 10px 8px 14px;
-  border-radius: 22px;
-  border: 1px solid var(--vv-line);
+  padding: 7px 9px 7px 15px;
+  border-radius: 26px;
+  border: 1px solid var(--vv-glass-rim);
+  background: var(--vv-glass-bar);
+  box-shadow: inset 0 1px 1px var(--vv-glass-edge), inset 0 -1px 1px var(--vv-glass-rim), 0 8px 24px -8px var(--vv-glass-shade);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
+}
+
+:root[data-glass-level="0"] .vv-ai-composer {
   background: var(--vv-surface-soft);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .vv-ai-composer textarea {
@@ -2176,7 +2505,8 @@ dialog[open] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vv-slider-thumb,
+  .vv-slider-bubble,
+  .vv-slider-bubble::after,
   .vv-drag-label,
   .vv-ico-btn,
   .vv-tile,
@@ -2434,4 +2764,667 @@ dialog[open] {
   .vv-main:has(.vv-tiles) {padding-inline:12px}
   .vv-tiles {gap:8px}
   .vv-tile-diet .vv-tile-sub {letter-spacing:-.28px}
+}
+
+/* ==========================================================================
+   VitaViz 7.0.1 — Keep-Alive Panes, Overview Balance, In-Place ThemePicker,
+   Global Glass Popover/Dropdowns & GlassCalendar
+   ========================================================================== */
+
+.vv-tab-pane {
+  position: absolute;
+  inset: 0;
+}
+
+.vv-tab-pane.is-hidden,
+.vv-keep-pane.is-hidden {
+  display: none !important;
+}
+
+.vv-keep-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Adaptive Overview vertical layout balance:
+   Centers the report + daily section + 2x2 tiles gently within the safe area between
+   floating topbar and floating dock; scrolls naturally on shorter viewports without clipping. */
+.vv-overview-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: auto;
+  margin-bottom: auto;
+  padding-top: clamp(10px, 2.4dvh, 22px);
+  padding-bottom: clamp(4px, 1.2dvh, 14px);
+}
+
+/* In-Place Leftward-Expanding Liquid Glass Appearance Selector */
+.vv-theme-anchor {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  z-index: 25;
+}
+
+.vv-theme-trigger {
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vv-theme-anchor.is-open .vv-theme-trigger {
+  opacity: 0;
+  transform: scale(0.84);
+  pointer-events: none;
+}
+
+.vv-theme-morph {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(146px, calc(100vw - 146px));
+  height: 44px;
+  transform-origin: right center;
+  transform: scaleX(0.32) scaleY(0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 230ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+  will-change: transform, opacity;
+}
+
+.vv-theme-morph.is-open {
+  transform: scaleX(1) scaleY(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vv-theme-slider .vv-slider-track {
+  height: 44px;
+  padding: 3px;
+  border-radius: 22px;
+  background: var(--vv-glass-bar);
+  box-shadow:
+    inset 0 1px 1px var(--vv-glass-edge),
+    inset 0 -1px 1px var(--vv-glass-rim),
+    0 0 0 1px var(--vv-glass-rim),
+    0 8px 22px -6px var(--vv-glass-shade);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
+}
+
+.vv-theme-slider .vv-slider-bubble {
+  left: 3px;
+  top: 3px;
+  bottom: 3px;
+  width: calc((100% - 6px) / var(--vv-n, 3));
+  background: var(--vv-glass-dock-lens);
+}
+
+.vv-theme-slider .vv-slider-btn {
+  min-height: 38px;
+  padding: 0;
+}
+
+.vv-theme-slider .vv-slider-ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+:root[data-glass-level="0"] .vv-theme-slider .vv-slider-track {
+  background: var(--vv-surface-soft);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (max-width: 374px) {
+  .vv-theme-morph {
+    width: 132px;
+  }
+}
+
+/* Global Liquid Glass Dropdowns & Cascading Popovers */
+.vv-glass-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 16px !important;
+  border: 1px solid var(--vv-glass-rim) !important;
+  background: var(--vv-glass-bar) !important;
+  color: var(--vv-glass-fg) !important;
+  font-size: 13px;
+  font-weight: 560;
+  box-shadow:
+    inset 0 1px 0 var(--vv-glass-edge),
+    0 3px 10px -4px var(--vv-glass-shade);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
+  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.vv-glass-select-trigger:hover {
+  border-color: var(--vv-glass-rim) !important;
+  background: var(--vv-glass-bar) !important;
+}
+
+.vv-glass-select-trigger[aria-expanded="true"] {
+  border-radius: 16px !important;
+  box-shadow:
+    inset 0 0 0 1px var(--vv-glass-edge),
+    0 5px 16px -6px var(--vv-glass-shade);
+}
+
+.vv-glass-select-trigger svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  opacity: 0.78;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vv-glass-select-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.vv-glass-select-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vv-glass-popover-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: transparent;
+  touch-action: none;
+}
+
+.vv-glass-popover {
+  position: fixed;
+  z-index: 81;
+  box-sizing: border-box;
+  max-width: calc(100vw - 20px);
+  padding: 6px;
+  border-radius: 20px;
+  border: 1px solid var(--vv-glass-rim);
+  color: var(--vv-glass-fg);
+  background: color-mix(in srgb, var(--vv-surface) 78%, var(--vv-glass-bar));
+  box-shadow:
+    inset 0 1px 1px var(--vv-glass-edge),
+    inset 0 -1px 1px var(--vv-glass-rim),
+    0 16px 38px -12px var(--vv-glass-shade);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform-origin: top center;
+  opacity: 0;
+  transform: scale(0.95) translateY(-4px);
+  transition:
+    opacity 150ms ease,
+    transform 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+:root[data-theme="dark"] .vv-glass-popover {
+  background: color-mix(in srgb, #141d23 80%, transparent);
+}
+
+.vv-glass-popover[data-side="up"] {
+  transform-origin: bottom center;
+  transform: scale(0.95) translateY(4px);
+}
+
+.vv-glass-popover.is-open {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.vv-glass-popover.is-leaving {
+  opacity: 0;
+  transform: scale(0.96) translateY(-2px);
+  pointer-events: none;
+}
+
+.vv-glass-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+
+.vv-glass-menu-group {
+  display: block;
+  padding: 6px 10px 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vv-muted);
+}
+
+.vv-glass-menu-item {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--vv-glass-fg);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  white-space: normal;
+  transition: background-color 120ms ease;
+}
+
+.vv-glass-menu-item:hover,
+.vv-glass-menu-item.is-active {
+  background: var(--vv-glass-lens);
+}
+
+.vv-glass-menu-item[aria-selected="true"],
+.vv-glass-menu-item[aria-pressed="true"] {
+  color: var(--vv-glass-fg);
+  font-weight: 700;
+  background: var(--vv-glass-lens);
+  box-shadow:
+    0 0 0 1px var(--vv-glass-rim),
+    inset 0 1px 0 var(--vv-glass-edge);
+}
+
+.vv-glass-menu-item:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.vv-glass-menu-item svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.vv-metric-cascade {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 0;
+  max-height: 100%;
+  gap: 4px;
+}
+
+.vv-metric-groups,
+.vv-metric-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.vv-metric-groups {
+  min-width: 86px;
+}
+
+.vv-metric-options {
+  min-width: 136px;
+  padding-left: 6px;
+  border-left: 1px solid var(--vv-glass-rim);
+}
+
+/* Date Trigger Buttons (replace hidden native <input type="date">) */
+.vv-date-trigger {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.vv-day-chip.vv-date-trigger {
+  background: var(--vv-glass-bar);
+  border: 1px solid var(--vv-glass-rim);
+  color: var(--vv-glass-fg);
+  box-shadow: inset 0 1px 0 var(--vv-glass-edge), 0 3px 10px -4px var(--vv-glass-shade);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
+}
+
+/* Compact refinement strictly for the Overview page daily date chip */
+.vv-overview-stack .vv-day-chip.vv-date-trigger {
+  min-height: 30px;
+  padding: 3px 9px;
+  gap: 4px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.25;
+}
+
+.vv-overview-stack .vv-day-chip.vv-date-trigger svg {
+  width: 13px;
+  height: 13px;
+}
+
+.vv-datebar .vv-date-center.vv-date-trigger {
+  background: var(--vv-glass-bar);
+  border: 1px solid var(--vv-glass-rim);
+  color: var(--vv-glass-fg);
+  box-shadow: inset 0 1px 0 var(--vv-glass-edge), 0 3px 10px -4px var(--vv-glass-shade);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
+}
+
+.diet-date-btn,
+.vv-manual-date-btn {
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--vv-glass-rim);
+  background: var(--vv-glass-bar);
+  color: var(--vv-glass-fg);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 var(--vv-glass-edge);
+}
+
+/* Global Liquid Glass Calendar Dialog */
+.vv-cal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--vv-safe-top, 0px) + 18px) 18px calc(var(--vv-safe-bottom, 0px) + 18px);
+  background: rgba(8, 16, 22, 0.34);
+  opacity: 0;
+  transition: opacity 170ms ease;
+}
+
+.vv-cal-backdrop.is-open {
+  opacity: 1;
+}
+
+.vv-cal-backdrop.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vv-cal-dialog {
+  width: min(100%, 344px);
+  padding: 16px;
+  border-radius: 26px;
+  border: 1px solid var(--vv-glass-rim);
+  color: var(--vv-glass-fg);
+  background: color-mix(in srgb, var(--vv-surface) 82%, var(--vv-glass-bar));
+  box-shadow:
+    inset 0 1px 1px var(--vv-glass-edge),
+    inset 0 -1px 1px var(--vv-glass-rim),
+    0 22px 48px -14px var(--vv-glass-shade);
+  backdrop-filter: var(--vv-glass-blur);
+  -webkit-backdrop-filter: var(--vv-glass-blur);
+  transform: scale(0.94) translateY(8px);
+  opacity: 0;
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+  will-change: transform, opacity;
+}
+
+:root[data-theme="dark"] .vv-cal-dialog {
+  background: color-mix(in srgb, #141d23 84%, transparent);
+}
+
+.vv-cal-dialog.is-open {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.vv-cal-dialog.is-leaving {
+  transform: scale(0.96) translateY(4px);
+  opacity: 0;
+}
+
+.vv-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.vv-cal-ym-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--vv-glass-rim);
+  border-radius: 14px;
+  background: var(--vv-glass-lens);
+  color: var(--vv-glass-fg);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 var(--vv-glass-edge);
+}
+
+.vv-cal-ym-chev {
+  transition: transform 170ms ease;
+}
+
+.vv-cal-ym-chev.is-open {
+  transform: rotate(90deg);
+}
+
+.vv-cal-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.vv-cal-nav-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  border: 1px solid var(--vv-glass-rim);
+  background: var(--vv-glass-lens);
+  color: var(--vv-glass-fg);
+  box-shadow: inset 0 1px 0 var(--vv-glass-edge);
+}
+
+.vv-cal-nav-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+
+.vv-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vv-muted);
+  margin-bottom: 6px;
+}
+
+.vv-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.vv-cal-day {
+  aspect-ratio: 1;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--vv-glass-fg);
+  font-size: 13.5px;
+  font-weight: 520;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  place-items: center;
+  position: relative;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.vv-cal-day:hover:not(:disabled) {
+  background: var(--vv-glass-lens);
+}
+
+.vv-cal-day.is-outside {
+  opacity: 0.42;
+}
+
+.vv-cal-day:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+
+.vv-cal-day.is-today {
+  box-shadow: inset 0 0 0 1px var(--vv-glass-rim);
+  font-weight: 700;
+}
+
+.vv-cal-day.is-selected {
+  background: var(--vv-glass-lens);
+  color: var(--vv-glass-fg);
+  font-weight: 760;
+  box-shadow:
+    0 0 0 1.2px var(--vv-glass-rim),
+    inset 0 1.5px 1px var(--vv-glass-edge),
+    inset 0 -1px 1px var(--vv-glass-rim),
+    0 4px 12px -4px var(--vv-glass-shade);
+}
+
+.vv-cal-ym-panel {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  height: 224px;
+  margin-bottom: 4px;
+}
+
+.vv-cal-years {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  border-right: 1px solid var(--vv-glass-rim);
+}
+
+.vv-cal-months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+
+.vv-cal-pill-opt {
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--vv-glass-fg);
+  font-size: 13px;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+}
+
+.vv-cal-pill-opt.is-selected {
+  font-weight: 720;
+  background: var(--vv-glass-lens);
+  box-shadow:
+    0 0 0 1px var(--vv-glass-rim),
+    inset 0 1px 0 var(--vv-glass-edge);
+}
+
+.vv-cal-pill-opt:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.vv-cal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vv-glass-rim);
+}
+
+.vv-cal-foot-left,
+.vv-cal-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vv-cal-action {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vv-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.vv-cal-action.is-confirm {
+  color: var(--vv-glass-fg);
+  background: var(--vv-glass-lens);
+  border-color: var(--vv-glass-rim);
+  box-shadow:
+    inset 0 1px 0 var(--vv-glass-edge),
+    0 4px 12px -4px var(--vv-glass-shade);
+}
+
+.vv-cal-action:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+:root[data-glass-level="0"] .vv-glass-popover,
+:root[data-glass-level="0"] .vv-cal-dialog,
+:root[data-glass-level="0"] .vv-ai-bubble-user,
+:root[data-glass-level="0"] .vv-glass-select-trigger,
+:root[data-glass-level="0"] .vv-day-chip.vv-date-trigger,
+:root[data-glass-level="0"] .vv-datebar .vv-date-center.vv-date-trigger {
+  background: var(--vv-surface) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vv-theme-morph,
+  .vv-theme-trigger,
+  .vv-glass-popover,
+  .vv-glass-select-trigger svg,
+  .vv-cal-backdrop,
+  .vv-cal-dialog {
+    transition: none !important;
+  }
 }

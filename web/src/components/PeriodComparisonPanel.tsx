@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Radar } from "lucide-react";
 import { day } from "../types/health";
 import {
@@ -22,7 +22,7 @@ interface PeriodComparisonPanelProps {
   maxDate?: string;
 }
 
-export default function PeriodComparisonPanel({
+const PeriodComparisonPanel = memo(function PeriodComparisonPanel({
   points,
   filter,
   minDate,
@@ -200,4 +200,6 @@ export default function PeriodComparisonPanel({
       )}
     </section>
   );
-}
+});
+
+export default PeriodComparisonPanel;

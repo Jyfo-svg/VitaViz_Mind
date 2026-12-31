@@ -3,6 +3,7 @@ import { historyColumns } from "../types/history";
 import { columns, day, type Table } from "../types/health";
 import { workoutTypes } from "../utils/workouts";
 import { Modal } from "./Modal";
+import { GlassCalendar } from "./glass/GlassCalendar";
 import { saveManual } from "../utils/api";
 const names: Record<string, string> = {
   ...historyColumns,
@@ -48,6 +49,7 @@ export default function ManualEntryModal({
   const retry=useRef({body:"",id:""});
   const [table, T] = useState<Table>(initialTable),
     [date, D] = useState(day()),
+    [calOpen, setCalOpen] = useState(false),
     [error, E] = useState(""),
     [busy, B] = useState(false);
   return (
@@ -100,13 +102,25 @@ export default function ManualEntryModal({
       >
         <label>
           记录日期
-          <input
-            type="date"
-            required
-            value={date}
-            onChange={(e) => D(e.target.value)}
-          />
+          <button
+            type="button"
+            className="vv-date-trigger vv-manual-date-btn"
+            aria-label="选择记录日期"
+            aria-haspopup="dialog"
+            aria-expanded={calOpen}
+            onClick={() => setCalOpen(true)}
+          >
+            {date}
+          </button>
         </label>
+        <GlassCalendar
+          open={calOpen}
+          value={date}
+          maxDate={day()}
+          title="选择记录日期"
+          onConfirm={(next) => D(next)}
+          onClose={() => setCalOpen(false)}
+        />
         <div className="form-grid">
           {columns[table].map((k) => (
             <label key={k}>

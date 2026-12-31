@@ -1,6 +1,6 @@
 # 构建、测试与部署边界
 
-[项目首页](../README.md) · [数据流](architecture.md)
+[项目首页](../README.md) · [系统架构](architecture.md) · [验证记录](verification.md)
 
 ## 本机预览
 
@@ -16,37 +16,46 @@ npm run preview
 
 只在 [127.0.0.1](http://127.0.0.1:4173) 预览构建好的 `dist`。不要双击 HTML 或用开发服务器测试离线限制。需要更改端口时，把 [web/.env.example](../web/.env.example) 复制为同目录的 `.env`，修改 `SHOWCASE_PORT` 后重启预览。无需设置数据库、模型或服务地址。端口占用时会停止启动。
 
-[生成器](../web/src/demo/syntheticGenerator.ts) 使用固定种子，从 2024 年起构造每日记录、骑行、食物目录和饮食条目。日期上限默认是北京时间今天。单测用固定截止日，不依赖导出的数据库。预览使用浏览器存储，原生容器用独立的 SQLite 存储。在“本地数据与隐私”重置本地补录。浏览器请使用独立端口。勿输入真实信息。
+[生成器](../web/src/demo/syntheticGenerator.ts) 使用固定种子构造每日记录、骑行、食物目录和饮食条目。预览使用浏览器存储，原生容器用独立的 SQLite 存储。可在“本地数据与隐私”重置本地补录。请仅输入虚构信息。
 
-## Android
+## Android 离线展示容器
 
-使用独立安装的 Gradle 8.11.1，配置 `JAVA_HOME` 和 `ANDROID_HOME`。本目录不附带 Wrapper 二进制。先完成上面的网页构建，随后在项目根目录执行以下命令。
+使用独立安装的 Gradle 8.11.1，配置 `JAVA_HOME` 和 `ANDROID_HOME`。本目录不附带 Wrapper 二进制。先完成上面的网页构建，随后在项目根目录执行以下命令：
 
 ```sh
 gradle :app:testDebugUnitTest :app:assembleRelease
 ```
 
-构建会将 `web/dist` 暂存到 `web/android-assets/site`。修改网页后需要重新执行 `npm run build`。未签名输出为 `app/build/outputs/apk/release/app-release-unsigned.apk`，仅用于检查。需要本机安装时运行 `gradle :app:assembleDebug` 并使用本机 Android 调试签名。请勿接入产品密钥或用它覆盖已发布产品。
+构建会将 `web/dist` 暂存到 `web/android-assets/site`。修改网页后需要重新执行 `npm run build`。未签名输出为 `app/build/outputs/apk/release/app-release-unsigned.apk`，仅用于检查。需要本机安装时运行 `gradle :app:assembleDebug` 并使用本机 Android 调试签名。请勿接入产品密钥或用它覆盖正式版或公开 Demo 安装包。
 
-| 检查 | 这次的结果 | 验证内容 |
+| 检查项 | 当前结果（`7.0.3-showcase.1`） | 验证内容 |
 |---|---|---|
-| TypeScript 与 Vite | 通过，存在大分块提示 | 生成静态资源 |
-| Node 测试 | 12/12 | 合成数据、禁止请求、饮食增改删、累计和闭日、错误映射、重置及迟到写入 |
-| Android JVM | 7/7 | WebView 来源、清单、重叠窗口、回执重放和异常 |
-| Android Release | 构建通过 | 独立包名、未签名、无联网和安装权限 |
-| 移动视口 | 4 个页面 | 概览、趋势、骑行、模板问答，无外部请求 |
+| TypeScript 与 Vite | 通过 | 生成离线静态资源 |
+| Node 自动化测试 | **22/22** | 合成数据、离线约束、饮食增改删、累计和闭日、隐私重置及迟到写入、165ms 渐显与 2D 拖拽回归 |
+| Android JVM 测试 | **7/7** | WebView 来源隔离、Manifest 权限、重叠窗口、回执重放与异常路径 |
+| Android Release 构建 | 通过 | 独立包名 `org.example.vitaviz.showcase`、未签名、无联网和安装权限 |
+| 移动视口校验 | 4 个页面 | 概览、趋势、骑行、模板问答，无外部请求与控制台错误 |
 
-可用 SDK 的 `aapt dump permissions` 检查最终 APK。预期只出现振动和应用内部动态接收器权限。可选截图测试在 `web` 下执行，另需本机 Edge 和可解析的 `playwright-core@1.56.1`。
+可用 SDK 的 `aapt dump permissions` 检查最终 APK，预期仅包含振动和应用内部动态接收器权限。
+
+## 截图目录分离说明
+
+为避免本地自动化测试脚本覆盖 README 使用的公开 Demo 产品展示图，本仓库将两类截图物理分离：
+
+- **`docs/demo-screens/`**：存放最新 **`7.0.4-demo.1`** 公开 Demo 实际运行页面的高清展示截图（7 张，供 `README.md` 与 `README.en.md` 引用）。**本地 QA 脚本不会触碰该目录。**
+- **`docs/screens/`**：仅供本仓库 Showcase 离线自动化截图脚本（`web/qa/capture.cjs`）输出回归检查图（4 张）。
+
+可选 Showcase 截图检查在 `web` 目录下执行，需本机 Edge 与 `playwright-core@1.56.1`：
 
 ```sh
 npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.56.1
 node qa/capture.cjs
 ```
 
-截图脚本用新上下文和固定时钟加载本地资源，仅允许构建的 HTML、JS 与 CSS，重写 `docs/screens` 下的四张图。没有加载既有用户配置。截图不涉及手机原生授权界面。
+该脚本只重写 `docs/screens/` 下的四张离线检查图，不影响 `docs/demo-screens/`。
 
-## 部署与回退
+## 部署与回退边界
 
-本展示版只部署在本机。停止预览进程即可关闭网页，Android 端只安装独立调试应用。不要启用 GitHub Pages 旧工作流、推送网页快照，或将任何目录覆盖到产品服务器。
+本 Showcase 目录只面向本机源码审查与本地预览。停止预览进程即可关闭网页，Android 端只安装独立调试应用。
 
-产品使用分开的 Android 发行渠道和 ECS 上的权威服务。完整服务还依赖未分发的准入模块、数据库迁移、模型文件、任务调度和签名配置。正式变更须经维护者在隔离环境执行数据迁移演练、回执与修订核对、清单兼容验证，再独立发布。回退要保留新修订和客户端兼容性。本目录没有产品部署入口。
+正式版（线上 `7.0.3`）与公开 Demo（线上 OTA `7.0.4-demo.1`）使用独立的签名与发行通道，ECS 服务端依赖未随本目录分发的设备准入模块、权威数据库迁移、模型配置与更新签名配置。本目录不包含线上产品部署入口。

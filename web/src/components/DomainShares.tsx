@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import type { EChartsOption } from "echarts";
-import { oneDecimal, type Point } from "../utils/analytics";
+import { type Point } from "../utils/analytics";
 import {
   computeWorkoutBreakdown,
+  formatWorkoutRatioBarTooltip,
   workoutShareSubtitle,
   type WorkoutDay,
   type WorkoutMetric,
@@ -11,24 +12,26 @@ import DashboardSelect from "./DashboardSelect";
 import { EChartBox, colors, grid, xAxis, yAxis } from "./EChartBox";
 import MetricDonut from "./MetricDonut";
 
-export { workoutShareSubtitle };
+export { formatWorkoutRatioBarTooltip, workoutShareSubtitle };
 
 const macroKeys = ["carbs_g", "protein_g", "fat_g"] as const;
 const macroNames = ["碳水", "蛋白质", "脂肪"];
 const kcalPerGram = [4, 4, 9];
 
-export function MacroShare({ days }: { days: Point[] }) {
+export const MacroShare = memo(function MacroShare({ days }: { days: Point[] }) {
   const [energy, setEnergy] = useState(false);
-  const complete = days.filter((p) => macroKeys.every((key) => p.v[key] != null));
   const title = energy ? "三大营养素日均供能比" : "三大营养素日均含量比";
-  const data = complete.length
-    ? macroKeys.map((key, index) => ({
-        name: macroNames[index],
-        value:
-          (complete.reduce((sum, p) => sum + p.v[key]!, 0) / complete.length) *
-          (energy ? kcalPerGram[index] : 1),
-      }))
-    : [];
+  const data = useMemo(() => {
+    const complete = days.filter((p) => macroKeys.every((key) => p.v[key] != null));
+    return complete.length
+      ? macroKeys.map((key, index) => ({
+          name: macroNames[index],
+          value:
+            (complete.reduce((sum, p) => sum + p.v[key]!, 0) / complete.length) *
+            (energy ? kcalPerGram[index] : 1),
+        }))
+      : [];
+  }, [days, energy]);
   return (
     <div className="pie vv-donut-card">
       <h3 className="vv-donut-subtitle">{title}</h3>
@@ -45,9 +48,9 @@ export function MacroShare({ days }: { days: Point[] }) {
       <MetricDonut title={title} unit={energy ? "kcal" : "g"} data={data} />
     </div>
   );
-}
+});
 
-export function WorkoutShare({ daily }: { daily: Map<string, WorkoutDay> }) {
+export const WorkoutShare = memo(function WorkoutShare({ daily }: { daily: Map<string, WorkoutDay> }) {
   const [metric, setMetric] = useState<WorkoutMetric>("minutes");
   const [average, setAverage] = useState(true);
   const title = workoutShareSubtitle(metric, average, "构成");
@@ -86,14 +89,13 @@ export function WorkoutShare({ daily }: { daily: Map<string, WorkoutDay> }) {
       <MetricDonut title={title} unit={metric === "minutes" ? "分钟" : "kcal"} data={data} />
     </div>
   );
-}
+});
 
-export function WorkoutRatioBar({ daily }: { daily: Map<string, WorkoutDay> }) {
+export const WorkoutRatioBar = memo(function WorkoutRatioBar({ daily }: { daily: Map<string, WorkoutDay> }) {
   const [metric, setMetric] = useState<WorkoutMetric>("minutes");
   const [average, setAverage] = useState(true);
   const subtitle = workoutShareSubtitle(metric, average, "占比");
   const unit = metric === "minutes" ? "分钟" : "kcal";
-  const modeLabel = average ? "平均" : "累计";
 
   const breakdown = useMemo(
     () => computeWorkoutBreakdown(daily, metric, average),
@@ -114,7 +116,7 @@ export function WorkoutRatioBar({ daily }: { daily: Map<string, WorkoutDay> }) {
           const idx = typeof first?.dataIndex === "number" ? first.dataIndex : -1;
           const item = breakdown[idx];
           if (!item) return "";
-          return `${item.name}<br/>占比：${oneDecimal(item.sharePct)}%<br/>${modeLabel}：${oneDecimal(item.value)} ${unit}`;
+          return formatWorkoutRatioBarTooltip(item, unit);
         },
       },
       xAxis: {
@@ -141,7 +143,7 @@ export function WorkoutRatioBar({ daily }: { daily: Map<string, WorkoutDay> }) {
         },
       ],
     };
-  }, [breakdown, modeLabel, subtitle, unit]);
+  }, [breakdown, subtitle, unit]);
 
   return (
     <div className="pie vv-donut-card">
@@ -173,4 +175,4 @@ export function WorkoutRatioBar({ daily }: { daily: Map<string, WorkoutDay> }) {
       )}
     </div>
   );
-}
+});
