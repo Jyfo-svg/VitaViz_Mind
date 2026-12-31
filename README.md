@@ -1,4 +1,4 @@
-# VitaViz · 个人健康与骑行数据分析系统
+# VitaViz · 个人健康交互式可视化及AI辅助分析系统
 
 [English](README.en.md) · [系统架构](docs/architecture.md) · [构建说明](docs/build.md) · [验证记录](docs/verification.md) · [分发与隐私](docs/scope.md) · [里程碑](CHANGELOG.md)
 
