@@ -1,86 +1,96 @@
-# VitaViz · 多源个人健康与骑行数据分析系统
+# VitaViz · 个人健康与骑行数据分析系统
 
-[English](README.en.md) · [系统架构与同步流程](docs/architecture.md) · [构建与验证说明](docs/build.md) · [分发边界与隐私说明](docs/scope.md) · [工程里程碑](CHANGELOG.md)
+[English](README.en.md) · [系统架构](docs/architecture.md) · [构建说明](docs/build.md) · [验证记录](docs/verification.md) · [分发与隐私](docs/scope.md) · [里程碑](CHANGELOG.md)
 
-> **版本与仓库边界说明（请先阅读）**
->
-> - **VitaViz 正式版（Prod）**：个人生产客户端与云端权威服务，当前线上正式通道版本为 **`7.0.3`（`versionCode: 70004`）**，不在本仓库分发生产源码、服务端或凭据。
-> - **VitaViz 可下载 Demo（Public Demo APK）**：面向公众体验的独立 Android 安装包（`cn.com.jyfo.vitaviz.demo`），全部健康/饮食/AI 功能均基于合成数据在本地运行，仅保留独立 Demo 通道的应用内签名 OTA 更新能力。当前 Demo OTA 线上版本为 **`7.0.4-demo.1`（`versionCode: 70005`）**，将通过 **GitHub Releases** 开放首次下载（见[第 10 节](#10-体验与下载)）。
-> - **本仓库（GitHub Showcase 源码工程）**：面向代码审查与本地构建验证的**脱敏离线展示工程**（`org.example.vitaviz.showcase`，版本 `7.0.3-showcase.1 / versionCode: 2`），保留产品级 UI、交互动效、图表组件、本地合成数据层及同步契约单元测试，**不含** Demo 原生 OTA 更新客户端、正式版云端服务、设备准入与生产签名，不应视为完整 Demo 或正式版生产源码。
+**VitaViz** 是一套面向日常使用的端云协同个人健康与骑行分析产品。它将分散在手机、穿戴设备、骑行码表和饮食记录里的**睡眠、心率、步数、营养摄入、普通运动与专项骑行**整合到同一条时间线上，结合时间感知的能耗模型与事实驱动的 AI 复盘，提供原生级移动交互体验。
 
----
+### 最新产品界面（`VitaViz 7.0.4-demo.1` 实际运行截图）
 
-## 1. 项目简介
+| 概览（Overview） | 综合趋势（Trends） | AI 问答（Assistant） | 运动与骑行（Cycling） |
+|:---:|:---:|:---:|:---:|
+| ![7.0.4 Demo 概览页面](docs/demo-screens/overview.png) | ![7.0.4 Demo 综合趋势页面](docs/demo-screens/trends.png) | ![7.0.4 Demo AI 问答页面](docs/demo-screens/assistant.png) | ![7.0.4 Demo 运动与骑行页面](docs/demo-screens/cycling.png) |
 
-**VitaViz** 是一套端云协同的个人健康与骑行数据分析产品，覆盖从穿戴设备与码表采集、云端权威入库、能耗与趋势融合计算，到事实驱动的 AI 复盘与原生 Android 客户端交互的完整链路。
-
-它把**睡眠、心率、步数、饮食热量与营养素、普通运动与专项骑行**统一到同一条时间线上，解决两个长期并存的工程问题：
-
-1. **同一天的数据来自不同平台且到账时间不一致**（手机 Health Connect、手表睡眠/心率、码表 FIT 骑行、手动饮食记录），如何在当天实时呈现进展，又在迟到样本补齐后保持历史统计严格可追溯？
-2. **如何在面向公众展示真实产品体验与工程代码的同时，确保个人真实健康数据、云端服务与生产凭据零泄露？**
+<sub>截图采集自 7.0.4 公开 Demo 实际运行页面（移动端 2x 视口），界面中的健康与骑行指标均为程序生成的虚构合成样本，不代表真实个人记录或医学建议。</sub>
 
 ---
 
-## 2. 需求背景
+### 立即体验与下载入口
 
-个人健康与运动数据天然割裂在多个生态中：
+- **下载公开体验版 Demo APK（推荐）**：面向公众的签名安装包 **`VitaViz Demo v7.0.4-demo.1`**（Android 9+）已准备就绪，**GitHub Releases 下载入口已预留，将在公开发布后开放**（发布前不提供占位或失效直链）。首次安装后即可免登录体验全部界面与本地合成数据，不读取您的真实健康记录；后续 Demo 更新支持通过应用内独立 Demo 通道完成签名校验与兼容覆盖升级（完整 SHA-256 校验值见[验证记录](docs/verification.md)）。
+- **本地预览脱敏源码**：如需在桌面浏览器审查代码与离线交互，可直接运行本仓库 Web 预览（见[本地运行本仓库](#本地运行本仓库)）。
 
-- **记录碎片化**：睡眠与心率沉淀在手表和 Health Connect，骑行里程、功率/心率负荷与爬升记录在码表（iGPSPORT / 历史 Strava），饮食与补录散落在独立记账工具或备忘录里。
-- **跨源重复与口岸冲突**：一次户外骑行可能同时出现在手机健康平台与码表 FIT 文件中；若简单叠加，会导致运动时长和活动消耗翻倍。
-- **异步到达与未闭日失真**：静息心率、睡眠分期和穿戴同步经常跨午夜或次日补齐；把“尚未结束的今天”直接计入 7 日/30 日均值，或把缺失值粗暴填零，都会扭曲真实趋势。
-- **通用 AI 缺乏数据事实约束**：直接把零散数字粘贴给通用大模型，容易出现口径混淆、算术幻觉与不可复现建议，缺乏可核验的周期统计底座。
-
-VitaViz 的目标是以**单一权威数据底座 + 明确的统计时间边界 + 原生级移动端可视化交互**，将这些割裂信号整合为一套日常可用、工程可验的产品。
+> **三端形态说明**：**VitaViz 正式版**（当前线上版本 `7.0.3`）为私有自托管端云产品，不公开服务端源码与个人数据；**公开 Demo APK**（当前 Demo OTA 线上版本 `7.0.4-demo.1`）业务全本地运行并保留独立 Demo OTA 更新；**本仓库（Showcase）** 为脱敏离线源码展示工程（`7.0.3-showcase.1`，零联网、无 OTA），不等同于完整 Demo 或正式版生产源码。
 
 ---
 
-## 3. 产品设计
+## 为什么做 VitaViz
 
-### 核心定位与设计原则
+坚持记录健康与骑行时，数据天然割裂在互不相通的工具里：睡眠和心率留在手表与 Health Connect，骑行距离、爬升与心率负荷记在码表里，三餐热量散落在记账软件或备忘录里。
 
-- **今日进展与历史闭日分离**：单日视图聚焦当日实时累计与补录体验；趋势与周期对比仅纳入有效闭日，缺失数据明确留空而不补零。
-- **事实计算与 AI 表达解耦**：所有均值、增量、营养构成与能耗口径均由确定性代码计算产出，大模型仅基于结构化事实包组织分析与建议。
-- **移动优先的液态玻璃视觉语言**：完整支持亮色 / 暗色模式，导航栏与滑动选择器采用 165ms 柔和渐显切换，主动横向滑动保持 2D 平面跟随（拒绝眩晕的 3D 翻转），圆环图表具备点击浮起与返回重播生命周期管理。
+把这些数据拼在一起并非简单的“导出汇总”，而是会立刻撞上四个真实问题：
 
-### 四大核心功能模块
+1. **同一场骑行被重复计算**：手机健康平台与码表 FIT 文件同时记下一次户外骑行，时间边界还有分钟级偏差，直接相加会让运动时长和消耗翻倍。
+2. **迟到数据扭曲历史趋势**：静息心率与睡眠常常跨午夜或次日才同步补齐；若把“尚未结束的今天”混入 7 日均值，或把缺失值填零，趋势图很快失真。
+3. **手机弱网导致断层**：后台同步中途断网或进程被系统回收，若没有可靠的断点与幂等回执机制，就会悄悄漏数或重复入库。
+4. **通用 AI 容易算错口径**：直接把零散数字丢给大模型，经常出现算术幻觉与时间窗口漂移，缺少可追溯的确定性统计底座。
 
-| 模块 | 核心目标 | 关键交互与能力 |
-|---|---|---|
-| **1. 概览（Overview）** | 一屏掌握当日健康状态与热量收支 | 睡眠、心率、步数、饮食与活动消耗汇总；当日热量盈亏与实时能耗进度；快速饮食/运动补录与本地隐私管理入口 |
-| **2. 综合趋势（Trends）** | 跨周期对比多维度健康变化 | 7 日 / 30 日 / 自定义窗口趋势图；营养素构成圆环（支持片段点击浮起）；双指标叠加对比；未闭日隔离与缺失值留空 |
-| **3. AI 问答（Assistant）** | 基于真实指标的自然语言复盘 | 围绕睡眠、饮食、能耗、骑行与周期变化发起对话；结构化周期简报；正式版对接服务端事实包与受限查询，Demo / Showcase 提供离线模拟复盘 |
-| **4. 运动分析（Sports / Cycling）** | 区分普通训练与专项骑行表现 | 骑行里程、时长、均速、爬升与心率负荷分析；跨源去重后的单次骑行详情；普通运动训练列表与独立统计视图 |
+VitaViz 正是从解决这些日常痛点出发，一步步演进为一套完整的端云健康分析产品。
 
 ---
 
-## 4. 开发路线
+## 产品设计与交互体验
 
-VitaViz 经历了从早期脚本采集与静态看板，到云端权威数据库、Android 原生工程、数据融合建模、AI 接入，再到双通道签名 OTA 与公众 Demo 脱敏发布的持续迭代：
+产品聚焦“今日实时进展”与“历史闭日统计”清晰分离，最终沉淀为四大核心模块：
+
+- **概览（Overview）**：一屏掌握当日睡眠、心率、步数、饮食与实时能耗盈亏，支持随手补录饮食/运动与一键本地隐私重置。
+- **综合趋势（Trends）**：跨 7 日 / 30 日对比多指标变化，内置营养素圆环图（支持点击片段平滑浮起）与双指标叠加，严格排除未闭日且缺失值留空不补零。
+- **AI 问答（Assistant）**：围绕睡眠、饮食、能耗与骑行表现自然语言提问；正式版由服务端先算事实包再生成洞察，Demo 与本仓库则提供离线模拟复盘。
+- **运动分析（Sports & Cycling）**：专项骑行视图与普通训练列表分离，呈现去重后的单次骑行里程、时长、均速、爬升与心率负荷。
+
+### 暗色液态玻璃、本地隐私与独立应用内更新
+
+| 暗色模式液态玻璃 | 本地数据管理与隐私重置 | 独立通道应用内 Demo OTA |
+|:---:|:---:|:---:|
+| ![7.0.4 Demo 暗色液态玻璃概览](docs/demo-screens/overview-dark.png) | ![7.0.4 Demo 隐私重置与反馈弹窗](docs/demo-screens/settings-feedback.png) | ![7.0.4 Demo 应用内更新提醒界面](docs/demo-screens/ota-update.png) |
+
+视觉与交互上采用半透明液态玻璃层级与亮暗双主题：点击导航栏与滑动选择器使用 **165ms 纯渐显过渡**，主动左右滑动保持 **2D 平面跟随**（杜绝 3D 翻转晕眩感），并确保圆环图表在切页返回与后台恢复后状态一致。
+
+---
+
+## 开发演进路线
+
+VitaViz 从最初的本地采集脚本与静态网页看板起步，围绕真实使用反馈经历了六个阶段的持续演进：
 
 ```mermaid
 flowchart LR
-  S1["阶段 1 · 早期采集与静态看板 (Windows / SQLite / Web)"] --> S2["阶段 2 · 云端权威库与多源接入 (4.7-4.10 · ECS / FIT / 饮食)"]
-  S2 --> S3["阶段 3 · Android 原生与同步引擎 (6.0-6.2 · Kotlin / 持久队列 / 准入)"]
-  S3 --> S4["阶段 4 · 独立 Demo 与双通道 OTA (6.3-6.6 · 离线模拟 / 签名清单)"]
-  S4 --> S5["阶段 5 · 能耗融合与交互升级 (6.7-7.0.3 · 闭日投影 / 液态玻璃)"]
-  S5 --> S6["阶段 6 · 公众分发脱敏与防护 (7.0.4-demo.1 · 隐私整改 / OTA 防护)"]
+  subgraph P1["1 · 原型验证"]
+    A1["Windows 采集脚本"] --> A2["本地 SQLite + 静态看板"]
+  end
+  subgraph P2["2 · 云端权威化"]
+    B1["ECS 权威库与修订日志"] --> B2["FIT 骑行 + 饮食 + HC 接入"]
+  end
+  subgraph P3["3 · 原生移动化"]
+    C1["Android 客户端 (Kotlin + WebView)"] --> C2["持久同步队列 + 设备准入"]
+  end
+  subgraph P4["4 · Demo 与双通道 OTA"]
+    D1["独立合成数据 Demo"] --> D2["正式 / Demo 双通道签名更新"]
+  end
+  subgraph P5["5 · 模型融合与视觉升级"]
+    E1["骑行/非骑行双能耗模型 + 闭日投影"] --> E2["7.0.3 液态玻璃 + 165ms 渐显 + 2D 手势"]
+  end
+  subgraph P6["6 · 公众分发加固"]
+    F1["7.0.4-demo.1 隐私整改与真机验收"] --> F2["Demo OTA 带宽/限流/熔断防护上线"]
+  end
+  P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-| 阶段 | 版本与节点 | 关键工程里程碑 |
-|---|---|---|
-| **早期原型** | 早期 Web 工程 | Windows 端健康采集、本地 SQLite 存储与静态 Web 看板（旧发布路径已停用） |
-| **云端权威化** | `4.7 – 4.10` | 迁入 ECS 权威 SQLite 与修订日志；接入 iGPSPORT FIT 骑行解析、饮食记录与 Health Connect 来源分类 |
-| **Android 移动端** | `6.0 – 6.2` | 建立 VitaViz Android 工程（Kotlin + WebView）；落地输入法/触觉反馈、原生持久同步队列与硬件签名设备准入 |
-| **Demo 与双通道更新** | `6.3 – 6.6`（`60601`） | 拆分独立 Demo 体验通道与离线合成数据引擎；上线私有看板缓存、静息心率 7 日回读与正式/Demo 双通道签名 OTA |
-| **模型融合与口径统一** | `6.7 – 6.8.2`（`60702 – 60803`） | 区分非骑行 `46d2c_refit` 与骑行 `v3b_cycling` 能耗模型；分离当日实时估算与闭日历史投影；精简 AI 报告与配额策略 |
-| **视觉与动效全面升级** | `7.0.x – 7.0.3`（`70004`） | 全面引入液态玻璃视觉体系与亮暗主题；统一 165ms 渐显导航、2D 平面拖拽切页与圆环图表生命周期修复；**当前 Prod 线上基线** |
-| **公众 Demo 安全发布** | `7.0.4-demo.1`（`70005`） | 全量清除历史硬编码个人常量与称呼；加固本地隐私重置与知情同意诊断；下线全部旧敏感 Demo 包（`HTTP 410`）；设计 Demo OTA 限流、并发与日流量防护；**当前 Demo OTA 线上基线** |
+每个阶段都紧扣前一步暴露出的真实瓶颈推进：先解决“数据能存准”，再解决“手机能可靠传”，接着打磨“能耗算得清、AI 说得准”，最后通过独立 Demo 通道与液态玻璃重塑让产品既日常顺手又可安全对外展示。详细版本轨迹见[工程里程碑](CHANGELOG.md)。
 
 ---
 
-## 5. 系统架构
+## 系统架构
 
-下图展示 VitaViz 正式版、面向公众的 Demo APK 以及本 Showcase 源码工程之间的完整数据流与隔离边界：
+下图展示正式版端云链路、公开 Demo APK 与本 Showcase 源码仓库之间的完整架构及隔离边界：
 
 ```mermaid
 flowchart TB
@@ -90,30 +100,30 @@ flowchart TB
     MANUAL["移动端手动补录 (饮食 / 运动)"]
   end
 
-  subgraph prodClient["VitaViz 正式版 Android（线上 7.0.3 / 70004）"]
-    SYNC["Kotlin 分页读取 + 持久同步队列 (重叠窗口 / 检查点 / 回执)"]
-    PUI["React + TypeScript + ECharts (WebView + 私有看板缓存)"]
-    POTA["Prod 原生 OTA 更新器 (硬件签名准入校验)"]
+  subgraph prodClient["VitaViz 正式版 Android（线上 7.0.3）"]
+    SYNC["Kotlin 分页读取 + 持久同步队列"]
+    PUI["React + TypeScript + ECharts (WebView + 私有缓存)"]
+    POTA["Prod 原生 OTA 更新器 (硬件签名准入)"]
   end
 
   subgraph cloud["云端服务（ECS · Node.js / TypeScript + SQLite）"]
-    ADMIT["设备准入与幂等校验层"]
-    DB[("SQLite 权威数据库 (记录 / 来源 / 修订日志)")]
-    FUSE["多源去重与能耗融合引擎 (46d2c_refit + v3b_cycling)"]
-    PROJ["按日与闭日统计投影层"]
-    AI["事实包构建 + 受限查询 + 服务端 LLM 适配层"]
-    OTASRV["双通道签名 OTA 服务 (Prod 鉴权 / Demo 公开通道)"]
+    ADMIT["设备准入与幂等校验"]
+    DB[("SQLite 权威数据库与修订日志")]
+    FUSE["多源去重与能耗融合 (46d2c_refit + v3b_cycling)"]
+    PROJ["实时当日 / 历史闭日投影层"]
+    AI["确定性事实包 + 受限查询 + LLM 适配层"]
+    OTASRV["双通道签名 OTA (Prod 鉴权 / Demo 独立限流防护)"]
   end
 
-  subgraph demoApp["VitaViz 可下载 Demo APK（线上 7.0.4-demo.1 / 70005）"]
-    DSYN["固定种子合成数据引擎 + 本地 SQLite 与模拟 AI"]
+  subgraph demoApp["公开 Demo APK（线上 Demo OTA 7.0.4-demo.1）"]
+    DSYN["本地合成数据引擎 + 本地 SQLite 与模拟 AI"]
     DUI["完整 7.0.4 液态玻璃交互界面"]
-    DOTA["Demo 独立签名 OTA 更新器 (仅联网检查 Demo 更新)"]
+    DOTA["Demo 独立签名 OTA 更新器"]
   end
 
-  subgraph showcase["本仓库 · GitHub Showcase 源码（7.0.3-showcase.1）"]
-    SSYN["离线合成数据 + 模板 AI (零联网 / 零 OTA / 零健康权限)"]
-    STEST["同步契约与隐私回归测试套件"]
+  subgraph showcase["本仓库 · Showcase 源码（7.0.3-showcase.1）"]
+    SSYN["完全离线合成数据 + 模板 AI (零联网 / 无 OTA)"]
+    STEST["同步契约与隐私回归测试"]
   end
 
   HC --> SYNC
@@ -127,123 +137,56 @@ flowchart TB
   PROJ --> PUI
   PROJ --> AI
   AI --> PUI
-  OTASRV -->|Prod 鉴权通道| POTA
+  OTASRV -->|Prod 通道| POTA
   OTASRV -.->|Demo 独立通道| DOTA
   DSYN --> DUI
   SSYN -.-> STEST
 ```
 
-### 三种形态的职责边界对比
+### 三种形态的核心差异
 
-| 维度 | VitaViz 正式版（Prod） | VitaViz 可下载 Demo（APK） | 本仓库 Showcase 源码 |
+| 维度 | VitaViz 正式版（Prod） | 公开 Demo APK | 本仓库 Showcase 源码 |
 |---|---|---|---|
-| **Application ID** | `cn.com.jyfo.vitaviz` | `cn.com.jyfo.vitaviz.demo` | `org.example.vitaviz.showcase` |
-| **当前版本状态** | 线上 OTA **`7.0.3` (`70004`)** | 线上 OTA **`7.0.4-demo.1` (`70005`)**（待发布 GitHub Releases） | 仓库版本 **`7.0.3-showcase.1` (`versionCode: 2`)** |
-| **数据来源** | 个人 Health Connect + FIT + ECS 权威库 | 100% 本地合成数据 + 体验者本地虚构补录 | 100% 本地合成数据 + 体验者本地虚构补录 |
-| **联网范围** | 完整同步、AI 服务、Prod 鉴权 OTA | **业务全本地运行**；仅应用内检查与下载 Demo 通道 OTA | **完全离线**，APK 无 `INTERNET` 权限 |
-| **是否含真实数据 / 凭据** | 仅运行于个人私有部署 | **无**（经全量二进制敏感扫描 0 泄露） | **无**（仅公开脱敏客户端与契约测试） |
-| **源码公开范围** | 不公开 | 发布签名二进制体验包，不公开完整构建配置 | 公开可审查、可本地运行与构建验证 |
+| **定位与版本** | 个人私有生产版本（线上 `7.0.3`） | 公众下载体验包（Demo OTA `7.0.4-demo.1`） | 公开可审查离线源码（`7.0.3-showcase.1`） |
+| **数据与隐私** | 个人真实健康数据与私有权威库 | 100% 本地合成数据，不读取真实健康记录 | 100% 本地合成数据，仅含脱敏客户端与契约测试 |
+| **联网边界** | 完整同步、云端 AI、Prod 鉴权 OTA | 业务全本地运行，仅应用内检查 Demo OTA | 完全离线，APK 无 `INTERNET` 权限 |
 
 ---
 
-## 6. 核心技术挑战与解决方案
+## 核心技术挑战与解决方案
 
-### 1) 多源运动与骑行去重
-- **挑战**：同一场骑行会先后经由码表 FIT 与手机 Health Connect 上报，时间戳与起止边界存在分钟级漂移，直接入库会导致里程与能耗重复计算。
-- **方案**：在服务端解析 FIT 并按活动身份去重，与历史 Strava 及 Health Connect 骑行时段执行**双向唯一匹配**；读取投影层仅保留一份骑行主记录，将 Health Connect 骑行移出普通训练列表，无法唯一匹配的歧义样本进入复核队列而非静默覆盖。
-
-### 2) 断网与弱网下的可靠补传
-- **挑战**：移动端读取 Health Connect 后若在上传途中断网、超时或进程被杀，容易出现数据漏传或重复入库。
-- **方案**：将**本地读取检查点**与**服务端确认进度**严格拆分为两条独立状态；每次读取采用固定重叠回看窗口（首次 24h，增量前向重叠 12h，静息心率另设 7 日回读）并持久化不可变批次与内容摘要；服务端按来源、记录身份和修订号实现幂等写入，客户端必须严格校验回执摘要、模式与计数一致后才出队。相关契约已在 [`SyncContract.kt`](app/src/test/java/org/example/vitaviz/showcase/SyncContract.kt) 中保留可运行单测。
-
-### 3) 时间感知的能耗融合模型
-- **挑战**：普通日常活动与户外高强度骑行的代谢特征差异显著，且“尚未结束的今天”与历史完整自然日不可直接混算均值。
-- **方案**：按场景分流为非骑行模型（`46d2c_refit`）与骑行模型（`v3b_cycling`，融合移动时长、心率负荷并区分骑行内外时段）；当日视图按北京时间已过比例实时累计静息项与当前活动估算，跨午夜后自动转入待校准态；趋势与周/月对比严格排除未闭日，缺失项保持为空而不补零。前端投影逻辑见 [`energyView.ts`](web/src/utils/energyView.ts) 与 [`energy68.test.ts`](web/src/tests/energy68.test.ts)。
-
-### 4) 事实驱动的 AI 健康分析
-- **挑战**：让 LLM 直接读取原始碎片记录容易产生算术错误、时间窗口错位与高成本调用失控。
-- **方案**：坚持**代码算数字、模型写洞察**。服务端先行构建带严格口径校验的结构化事实包与受限查询工具，再交由 LLM 适配层生成自然语言复盘，并辅以费用、速率、并发与超时保护。Demo 与 Showcase 则通过确定性本地模板引擎完整还原交互形态，避免产生不可控的公网模型费用。
-
-### 5) 严格的隐私与数据隔离
-- **挑战**：既要开放接近真实体验的 Demo 与可审查代码，又要彻底杜绝个人真实健康记录、个人称呼、生产地址及旧包泄露风险。
-- **方案**：正式版、Demo、Showcase 三端分离包名、签名证书与本地存储命名空间；7.0.4 整改中彻底清除共享代码中残留的硬编码个人饮食常量与称呼，升级隐私重置逻辑以原子事务校验原生 SQLite 清理、浏览器键、草稿与待处理队列（见 [`privacy.test.ts`](web/src/tests/privacy.test.ts)），反馈导出默认不含设备诊断信息并需用户主动勾选同意。
-
-### 6) 双通道签名 OTA 与公网下载保护
-- **挑战**：个人服务器同时承载正式版与公众 Demo 的在线更新，必须防止跨通道误装、篡改包替换，以及公网公开后恶意并发/刷流量冲击个人主机带宽。
-- **方案**：Prod 与 Demo 通道在服务端和客户端均强校验独立包名、证书指纹、清单签名、版本号与 APK SHA-256，支持 `Range` 断点续传；Prod 强制硬件签名设备准入，旧版敏感 Demo 包已全部下线并返回 `HTTP 410`；同时已完成面向 Demo 通道的独立限流、单 IP/全局并发保护、单流令牌桶平滑限速、防 `X-Forwarded-For` 伪造与北京时间日出站流量告警/熔断机制（与 Prod 通道完全隔离，待运维窗口上线）。
+- **多源骑行去重**：服务端解析码表 FIT 并按活动身份去重，与历史 Strava 和 Health Connect 骑行时段执行**双向唯一匹配**；读视图仅保留一份规范骑行记录，歧义样本转入复核而不静默覆盖。
+- **断网补传与幂等回执**：将本地读取检查点与服务端确认进度彻底拆分，使用重叠回看窗口（首次 24h、增量重叠 12h、静息心率 7 日回读）与不可变批次摘要；客户端校验完整回执后才出队（可审查契约：[`SyncContract.kt`](app/src/test/java/org/example/vitaviz/showcase/SyncContract.kt)）。
+- **时间感知的能耗融合**：区分非骑行（`46d2c_refit`）与骑行（`v3b_cycling`）双模型；单日视图按北京时间已过比例实时推算，跨午夜自动转入待校准；趋势严格排除未闭日且缺失值不补零（见 [`energyView.ts`](web/src/utils/energyView.ts)）。
+- **事实驱动的 AI 分析**：坚持“代码算数字、模型写洞察”——所有周期统计由服务端确定性代码生成事实包后再交由 LLM 组织解读，避免算术幻觉与不可控调用费用；Demo 与 Showcase 采用本地模板引擎还原交互体验。
+- **多层隐私隔离与可验证重置**：正式版、Demo 与 Showcase 严格分离包名、签名与存储命名空间；本地重置通过原子事务核对原生 SQLite、Web 存储键、草稿与待处理队列清理结果（见 [`privacy.test.ts`](web/src/tests/privacy.test.ts)），Demo 反馈默认不附带设备诊断信息，须用户主动同意。
+- **双通道签名 OTA 与公网带宽防护**：Prod 强制硬件签名设备准入，Demo 通道独立签名校验与 `Range` 断点续传；服务端已按轻量主机实际 5 Mbps 公网带宽上线 Demo 专属防护（单流限速、Demo 全局总带宽上限、单 IP/全局并发、重启持久化的日流量告警与熔断），优先保障正式版同步与 AI 响应。
 
 ---
 
-## 7. 最终产品展示
+## 真实成果
 
-以下全部界面截图均采集自最新 **`VitaViz 7.0.4-demo.1`** 实际构建运行页面（`393 × 852` 移动端 2x 高清视口，全部数据均为程序生成的虚构合成样本，不代表真实个人健康记录或医学建议）：
+- **端云完整闭环与稳定运行**：正式版稳定运行于 `7.0.3` 线上通道，日常承载 Health Connect 增量同步、码表 FIT 归档、能耗融合计算与 AI 复盘；所有 Demo 分发改造全程对正式版零影响。
+- **公开 Demo 安全验收与真机验证**：`7.0.4-demo.1` 签名安装包已完成物理 Android 真机覆盖安装与功能体验验证；成品 APK 全量**敏感数据扫描未发现命中**；服务端 Demo OTA 限流、总带宽与日流量保护已完成线上实测与实机回退演练。
+- **可复现的自动化测试底座**：本 Showcase 仓库稳定通过 **22 项 Web 测试**与 **7 项 Android JVM 测试**；完整产品主干在 Web、Demo JVM、Prod JVM 及服务端 OTA 防护侧均具备完整自动化回归覆盖。
 
-### 核心四大页面（亮色模式）
-
-| 概览（Overview） | 综合趋势（Trends） | AI 问答（Assistant） | 运动分析（Cycling & Sports） |
-|:---:|:---:|:---:|:---:|
-| ![7.0.4 Demo 概览页面](docs/screens/overview.png) | ![7.0.4 Demo 综合趋势页面](docs/screens/trends.png) | ![7.0.4 Demo AI 问答页面](docs/screens/assistant.png) | ![7.0.4 Demo 运动与骑行分析页面](docs/screens/cycling.png) |
-
-### 暗色液态玻璃、本地隐私反馈与应用内 Demo OTA
-
-| 暗色模式概览（Dark Mode） | 本地数据、隐私重置与反馈 | 独立通道应用内 Demo OTA |
-|:---:|:---:|:---:|
-| ![7.0.4 Demo 暗色液态玻璃概览](docs/screens/overview-dark.png) | ![7.0.4 Demo 隐私重置与反馈弹窗](docs/screens/settings-feedback.png) | ![7.0.4 Demo 应用内更新提醒界面](docs/screens/ota-update.png) |
-
-**视觉与交互亮点**：
-- 液态玻璃半透明悬浮导航与卡片层级，完整适配亮 / 暗主题平滑切换。
-- 点击底部导航或顶部滑动选择器采用 **165ms 纯渐显过渡**，杜绝生硬闪切；左右主动滑动页面采用 **2D 平面跟随**，无 3D 翻转畸变。
-- 营养与分布圆环支持点击片段平滑浮起，修复切页返回与后台恢复后的动画状态残留。
+> 完整的版本号、APK 校验指纹、各项测试统计及边界说明（含 Showcase 离线 APK 未作真机验收宣称、以及独立测试工具 VVM 不计入 VitaViz 的说明）均已沉淀在[验证记录与分发基线](docs/verification.md)。
 
 ---
 
-## 8. 开发成果
+## 开发者贡献与 AI 协作
 
-以下成果均基于已完成并留档的真实构建、测试与线上核验记录，无任何虚构指标：
+本项目由开发者本人独立主导并推进完整生命周期：
 
-| 验证维度 | 对应对象 | 可核实结果 |
-|---|---|---|
-| **Demo 公开分发版本** | `cn.com.jyfo.vitaviz.demo`（`7.0.4-demo.1 / 70005`） | 已完成隐私安全整改、独立签名构建（`5.02 MB`，SHA-256 `232d02d7...e5c5b2`）并发布至 Demo OTA 通道；**已完成物理 Android 真机覆盖升级与功能体验验收**；APK 全量二进制扫描敏感泄露为 **0**；8 个旧敏感 Demo 历史包已全量撤回并物理清理（均验证返回 `HTTP 410`） |
-| **正式版隔离与回归** | `cn.com.jyfo.vitaviz` | 线上正式通道稳定运行 **`7.0.3` (`70004`)**，全程未受 Demo 发布与清理影响；`7.0.4` 共享底座回归验证通过 **54/54 Web 测试**与 **73/73 Prod Android JVM 测试** |
-| **Demo 客户端回归** | `VitaViz-6.1A`（`7.0.4`） | **13/13 Demo Android JVM 测试**通过（含包身份、签名、OTA 通道隔离与兼容校验）；Playwright 交互验收通过（165ms 渐显切换、2D 拖拽切页、8 场景圆环浮起动画） |
-| **Demo OTA 公网防护** | 服务端 `DemoOtaGuard` | 严格 TypeScript 检查通过；**5/5 集成与压力测试通过**（含防 XFF 伪造、Range 断点续传、单 IP/全局并发、40 并发突发 + 中途断连零槽位泄漏、北京时间日出站熔断与 Prod 100% 200 OK 隔离，待部署上线） |
-| **Showcase 源码仓库** | `org.example.vitaviz.showcase`（`7.0.3-showcase.1`） | 已同步 7.0.3 视觉与动效基线；**22/22 Web 测试** + **7/7 Android JVM 测试**通过；APK 无联网、无安装、无健康读取权限 |
-
-> **诚实边界说明**：
-> - 本 Showcase 仓库构建的离线 APK 仅完成本地构建、静态权限检查与桌面端移动视口验证，**未**宣称完成物理真机验收。
-> - **VVM（Health Connect Reader）** 为独立早期测试工具，其安装包与测试记录不计入 VitaViz 产品成果。
+- **独立产品与架构决策**：主导需求定义、数据统计口径、端云权威架构、多源融合策略、液态玻璃视觉体系、隐私隔离边界及双通道 OTA 防护设计。
+- **全流程工程规划与验收**：拆解迭代里程碑，主导多轮自动化回归、物理真机覆盖升级验证、隐私整改审计及线上发布风险治理。
+- **AI 协作工程实践**：在研发全程深度使用 **Codex** 与 **Antigravity** 进行 AI 协作开发（涵盖代码实现、重构、测试编写、安全扫描、截图自动化与文档沉淀），由开发者本人把控架构一致性、质量标准与最终发布决策。
 
 ---
 
-## 9. 开发者贡献
+## 本地运行本仓库
 
-本项目由开发者本人独立主导并全程推进，涵盖了从零到完整移动产品的全生命周期决策与工程落地：
-
-- **产品与需求主导**：独立定义核心痛点、数据口径、页面信息架构、液态玻璃视觉方向与亮暗模式体验标准。
-- **系统架构与边界决策**：独立设计端云权威数据分离、多源骑行双向唯一匹配、离线持久队列回执校验、时间感知能耗投影、隐私脱敏与双通道签名 OTA 体系。
-- **工程规划、验证与迭代**：拆解阶段性开发任务、组织多轮自动化回归与真机覆盖升级验收、主导安全隐私审计及线上风险处置。
-- **AI 协作开发实践**：在研发全过程中深度采用 **Codex** 与 **Antigravity** 进行 AI 协作开发（涵盖代码实现、重构、测试编写、安全扫描、截图自动化与文档沉淀），由开发者本人把控架构一致性、功能验收与最终发布闸门。
-
----
-
-## 10. 体验与下载
-
-### 方式一：下载安装可体验 Demo APK（推荐体验完整移动交互）
-
-- **发行渠道**：将通过本仓库 **GitHub Releases** 提供面向公众的 **`VitaViz Demo v7.0.4-demo.1`（`versionCode: 70005`）** 签名 APK。
-- **当前状态**：候选版本已完成安全审计、真机覆盖升级验证与 SHA-256 核验，**GitHub Releases 下载入口已预留，待公开发布后开放下载**（发布前不提供占位或失效直链）。
-- **包校验基准（发布后可对照核验）**：
-  - 包名：`cn.com.jyfo.vitaviz.demo`
-  - 大小：`5,259,443 B`（`5.02 MB`）
-  - APK SHA-256：`232d02d701ee651135491c53b1ddd45a7c5e79ee6feb8e3a950f29e6afe5c5b2`
-- **首次安装与后续 OTA 更新**：
-  1. 首次从 GitHub Releases 下载并安装 Demo APK（最低支持 Android 9 / API 28）。
-  2. 打开应用即可直接体验全部页面与合成数据，无需登录，不读取您的真实健康数据。
-  3. 后续有 Demo 新版本时，应用内可自动或手动检查 **Demo 独立 OTA 通道**，完成签名清单校验、SHA-256 完整性校验与兼容覆盖升级，同时保留您的本地体验记录；该通道与正式版完全隔离，不会推送正式版安装包。
-
-### 方式二：本地构建与预览本 Showcase 脱敏源码
-
-如需审查代码或在本地浏览器预览脱敏后的离线界面（需 Node.js 22.13+ 与 npm）：
+如需本地审查 Showcase 脱敏源码并预览离线界面（需 Node.js 22.13+ 与 npm）：
 
 ```sh
 cd web
@@ -253,28 +196,21 @@ npm run build
 npm run preview
 ```
 
-启动后在浏览器访问 `http://127.0.0.1:4173`（建议使用移动设备仿真视口 `393 × 852`）。可在「概览」试填一条虚构饮食记录，再从右上角「本地数据与隐私」执行重置验证；或在「AI」输入 `最近一周睡眠怎么样？` 查看本地模板复盘。请仅输入虚构信息。
-
-Android 离线 Showcase 容器的构建与单测步骤（JDK 17、Gradle 8.11.1、Android SDK 36）详见[构建与验证说明](docs/build.md)。
+浏览器访问 `http://127.0.0.1:4173`（建议切换 `393 × 852` 移动视口）。可在「概览」输入虚构饮食记录并在右上角「本地数据与隐私」验证重置，或在「AI」输入 `最近一周睡眠怎么样？` 查看本地模板复盘。Android 离线容器构建步骤见[构建说明](docs/build.md)。
 
 ---
 
-## 11. 技术文档
+## 技术文档与源码入口
 
-保留并持续维护以下工程文档与可核查源码入口：
-
-- **架构与同步设计**：[系统架构与同步流程](docs/architecture.md)
-- **构建与本地验证**：[构建、测试与部署边界](docs/build.md)
-- **分发范围与隐私声明**：[分发边界与隐私说明](docs/scope.md)
-- **版本演进记录**：[工程里程碑](CHANGELOG.md)
-- **核心契约与回归测试入口**：
-  - 同步窗口与回执契约（Kotlin）：[`SyncContract.kt`](app/src/test/java/org/example/vitaviz/showcase/SyncContract.kt) · [`SyncContractTest.kt`](app/src/test/java/org/example/vitaviz/showcase/SyncContractTest.kt)
-  - 离线 WebView 原生隔离容器：[`MainActivity.kt`](app/src/main/java/org/example/vitaviz/showcase/MainActivity.kt)
-  - 能耗时间边界与口径计算：[`energyView.ts`](web/src/utils/energyView.ts) · [`energy68.test.ts`](web/src/tests/energy68.test.ts) · [`balance681.test.ts`](web/src/tests/balance681.test.ts)
-  - 隐私重置与合成数据引擎：[`privacy.test.ts`](web/src/tests/privacy.test.ts) · [`syntheticGenerator.ts`](web/src/demo/syntheticGenerator.ts) · [`demoStore.ts`](web/src/demo/demoStore.ts)
-  - 视觉与动效回归测试：[`phase70b-glass.test.ts`](web/src/tests/phase70b-glass.test.ts) · [`phase701-polish.test.ts`](web/src/tests/phase701-polish.test.ts)
-  - 骑行与运动分析视图：[`SportsPage.tsx`](web/src/components/SportsPage.tsx)
+- **工程文档**：[系统架构与同步流程](docs/architecture.md) · [构建、测试与部署边界](docs/build.md) · [验证记录与分发基线](docs/verification.md) · [分发范围与隐私说明](docs/scope.md) · [工程里程碑](CHANGELOG.md)
+- **可核查核心源码**：
+  - 同步窗口与回执契约：[`SyncContract.kt`](app/src/test/java/org/example/vitaviz/showcase/SyncContract.kt) · [`SyncContractTest.kt`](app/src/test/java/org/example/vitaviz/showcase/SyncContractTest.kt)
+  - 离线 WebView 原生容器：[`MainActivity.kt`](app/src/main/java/org/example/vitaviz/showcase/MainActivity.kt)
+  - 能耗时间边界与回归：[`energyView.ts`](web/src/utils/energyView.ts) · [`energy68.test.ts`](web/src/tests/energy68.test.ts) · [`balance681.test.ts`](web/src/tests/balance681.test.ts)
+  - 合成数据与隐私重置：[`syntheticGenerator.ts`](web/src/demo/syntheticGenerator.ts) · [`demoStore.ts`](web/src/demo/demoStore.ts) · [`privacy.test.ts`](web/src/tests/privacy.test.ts)
+  - 液态玻璃与动效回归：[`phase70b-glass.test.ts`](web/src/tests/phase70b-glass.test.ts) · [`phase701-polish.test.ts`](web/src/tests/phase701-polish.test.ts)
+  - 运动与骑行分析页面：[`SportsPage.tsx`](web/src/components/SportsPage.tsx)
 
 ---
 
-> **版权与许可声明**：本仓库**未附加开源许可证**。代码、界面设计与文档素材的公开及再授权均由权利人保留，第三方依赖各自遵循其原始许可证。详见[分发边界与隐私说明](docs/scope.md)。
+> **版权与许可**：本仓库**未附加开源许可证**。代码、界面设计与文档素材的公开及再授权均由权利人保留，第三方依赖保留各自原始许可。详见[分发范围与隐私说明](docs/scope.md)。
