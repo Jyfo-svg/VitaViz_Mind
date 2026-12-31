@@ -5,7 +5,7 @@
 | 产品形态 | Application ID | 分发与隐私范围 |
 |---|---|---|
 | **VitaViz 正式版（Prod）** | `cn.com.jyfo.vitaviz` | 私有自托管，不公开源码、不公开发布安装包，当前线上基线 `7.0.3` |
-| **VitaViz 公开 Demo APK** | `cn.com.jyfo.vitaviz.demo` | 计划通过 GitHub Releases 公开发布的体验安装包（当前 Demo OTA 基线 `7.0.4-demo.1`）；所有业务功能基于合成数据在本地运行，不读取真实健康数据；仅应用内检查与下载独立 Demo 通道 OTA；诊断信息仅在用户主动同意后附带 |
+| **VitaViz 公开 Demo APK** | `cn.com.jyfo.vitaviz.demo` | 通过 [GitHub Releases (`v7.0.4-demo.1`)](https://github.com/Jyfo-svg/VitaViz_Mind/releases/tag/v7.0.4-demo.1) 公开发布的体验安装包（同步线上 Demo OTA 基线 `7.0.4-demo.1`）；所有业务功能基于合成数据在本地运行，不读取真实健康数据；仅应用内检查与下载独立 Demo 通道 OTA；诊断信息仅在用户主动同意后附带 |
 | **本仓库（Showcase 源码）** | `org.example.vitaviz.showcase` | 公开可审查的离线脱敏源码（`7.0.3-showcase.1`），包含前端 UI、合成数据层、Android 离线容器与同步契约单测；无联网权限、无 OTA 客户端、无反馈导出与设备诊断入口 |
 | **排除内容** | — | 真实个人健康记录、原始照片、生产数据库、签名私钥、私密凭据、非公开接口配置、服务端完整部署代码、独立 VVM 工具 |
 
@@ -20,7 +20,7 @@
 ## English
 
 - **VitaViz Production (`cn.com.jyfo.vitaviz`)**: Private self-hosted deployment (live baseline `7.0.3`); not distributed publicly.
-- **VitaViz Public Demo APK (`cn.com.jyfo.vitaviz.demo`)**: Planned public experience APK via GitHub Releases (live Demo OTA baseline `7.0.4-demo.1`). All health, diet, and AI features run locally on synthetic data with zero access to your real health records; network access is used strictly for isolated Demo-channel OTA updates, and device diagnostics are opt-in only.
+- **VitaViz Public Demo APK (`cn.com.jyfo.vitaviz.demo`)**: Public experience APK published via [GitHub Releases (`v7.0.4-demo.1`)](https://github.com/Jyfo-svg/VitaViz_Mind/releases/tag/v7.0.4-demo.1) (matching live Demo OTA baseline `7.0.4-demo.1`). All health, diet, and AI features run locally on synthetic data with zero access to your real health records; network access is used strictly for isolated Demo-channel OTA updates, and device diagnostics are opt-in only.
 - **This Repository (`org.example.vitaviz.showcase`)**: Sanitized offline source showcase (`7.0.3-showcase.1`) containing the UI, synthetic data engine, offline Android WebView container, and unit-tested sync contracts. It declares zero internet, install, or Health Connect permissions and excludes the Demo OTA client, production server, credentials, real records, and the separate VVM test utility.
 
 Use fictional input only in a fresh browser profile or dedicated loopback port. Open **本地数据与隐私** to reset local edits, drafts, pending items, and active sessions while keeping appearance preferences. **No open-source license is granted**; third-party dependencies retain their own licenses.

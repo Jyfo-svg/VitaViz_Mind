@@ -11,7 +11,7 @@
 | 形态 | Application ID | 当前状态 | 联网与数据边界 |
 |---|---|---|---|
 | **VitaViz 正式版（Prod）** | `cn.com.jyfo.vitaviz` | 线上正式 OTA 基线 **`7.0.3`**（`versionCode: 70004`） | 连接个人 Health Connect、码表 FIT 与私有 ECS 权威库；Prod OTA 强制硬件签名设备准入 |
-| **VitaViz 公开 Demo APK** | `cn.com.jyfo.vitaviz.demo` | 线上 Demo OTA 基线 **`7.0.4-demo.1`**（`versionCode: 70005`）；待通过 GitHub Releases 开放首次下载 | 业务功能 100% 本地运行于确定性合成数据；仅应用内检查与下载独立 Demo 通道 OTA |
+| **VitaViz 公开 Demo APK** | `cn.com.jyfo.vitaviz.demo` | 已发布至 [GitHub Releases (`v7.0.4-demo.1`)](https://github.com/Jyfo-svg/VitaViz_Mind/releases/tag/v7.0.4-demo.1) 并同步至线上 Demo OTA（`versionCode: 70005`） | 业务功能 100% 本地运行于确定性合成数据；仅应用内检查与下载独立 Demo 通道 OTA |
 | **本仓库（Showcase 离线源码）** | `org.example.vitaviz.showcase` | 仓库基线 **`7.0.3-showcase.1`**（`versionCode: 2`） | 完全离线；APK 无 `INTERNET`、无应用安装、无 Health Connect 权限；不含 Demo 原生 OTA 客户端与服务端源码 |
 
 > **独立工具边界**：**VVM（Health Connect Reader）** 是独立早期读取测试工具，其 APK 与真机验证结果不计入 VitaViz。
@@ -54,6 +54,6 @@
 
 ## English Summary
 
-- **Variants**: Production (`cn.com.jyfo.vitaviz`, live OTA `7.0.3` / `70004`), Public Demo APK (`cn.com.jyfo.vitaviz.demo`, live Demo OTA `7.0.4-demo.1` / `70005`, `5.02 MB`, SHA-256 `232d02d701ee651135491c53b1ddd45a7c5e79ee6feb8e3a950f29e6afe5c5b2`, planned for GitHub Releases), and this offline Showcase repository (`org.example.vitaviz.showcase`, `7.0.3-showcase.1` / `versionCode: 2`).
+- **Variants**: Production (`cn.com.jyfo.vitaviz`, live OTA `7.0.3` / `70004`), Public Demo APK (`cn.com.jyfo.vitaviz.demo`, published on [GitHub Releases (`v7.0.4-demo.1`)](https://github.com/Jyfo-svg/VitaViz_Mind/releases/tag/v7.0.4-demo.1) & live Demo OTA `70005`, `5.02 MB`, SHA-256 `232d02d701ee651135491c53b1ddd45a7c5e79ee6feb8e3a950f29e6afe5c5b2`), and this offline Showcase repository (`org.example.vitaviz.showcase`, `7.0.3-showcase.1` / `versionCode: 2`).
 - **Automated Verification**: Showcase passes **22/22 Web tests** and **7/7 Android JVM tests**. The main `7.0.4` codebase passes **54/54 Web**, **13/13 Demo JVM**, and **73/73 Prod JVM** tests. The Demo OTA public guard passes **6/6 integration/stress tests** plus live ECS capacity verification (`240 KiB/s` per-stream, `320 KiB/s` aggregate Demo cap, restart-persisted daily egress quota, and live rollback drill) with Prod isolated.
 - **Security & Caveats**: The full APK sensitive-data scan found no matches; legacy Demo packages were retired (`HTTP 410`). Demo `7.0.4-demo.1` was verified on physical Android hardware, whereas the offline Showcase APK built from this repository does not claim physical-device sign-off. **VVM (Health Connect Reader)** is a separate test utility not counted under VitaViz.

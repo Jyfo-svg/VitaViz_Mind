@@ -16,7 +16,7 @@
 
 ### 立即体验与下载入口
 
-- **下载公开体验版 Demo APK（推荐）**：面向公众的签名安装包 **`VitaViz Demo v7.0.4-demo.1`**（Android 9+）已准备就绪，**GitHub Releases 下载入口已预留，将在公开发布后开放**（发布前不提供占位或失效直链）。首次安装后即可免登录体验全部界面与本地合成数据，不读取您的真实健康记录；后续 Demo 更新支持通过应用内独立 Demo 通道完成签名校验与兼容覆盖升级（完整 SHA-256 校验值见[验证记录](docs/verification.md)）。
+- **下载公开体验版 Demo APK（推荐）**：前往 [GitHub Releases · `v7.0.4-demo.1`](https://github.com/Jyfo-svg/VitaViz_Mind/releases/tag/v7.0.4-demo.1) 或直接下载 [`VitaViz-Demo-7.0.4-demo.1.apk`](https://github.com/Jyfo-svg/VitaViz_Mind/releases/download/v7.0.4-demo.1/VitaViz-Demo-7.0.4-demo.1.apk)（Android 9+，`5.02 MB`）。首次安装后即可免登录体验全部界面与本地合成数据，不读取您的真实健康记录；后续 Demo 更新支持通过应用内独立 Demo 通道完成签名校验与兼容覆盖升级（完整 SHA-256 校验值见[验证记录](docs/verification.md)）。
 - **本地预览脱敏源码**：如需在桌面浏览器审查代码与离线交互，可直接运行本仓库 Web 预览（见[本地运行本仓库](#本地运行本仓库)）。
 
 > **三端形态说明**：**VitaViz 正式版**（当前线上版本 `7.0.3`）为私有自托管端云产品，不公开服务端源码与个人数据；**公开 Demo APK**（当前 Demo OTA 线上版本 `7.0.4-demo.1`）业务全本地运行并保留独立 Demo OTA 更新；**本仓库（Showcase）** 为脱敏离线源码展示工程（`7.0.3-showcase.1`，零联网、无 OTA），不等同于完整 Demo 或正式版生产源码。
